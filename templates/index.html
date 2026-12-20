@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f6f2">
+  <title>Cell Seeding Calculator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar">
+      <a class="wordmark" href="{{ url_for('index') }}" aria-label="Cell Seeding Calculator home">
+        <span class="mark" aria-hidden="true">CS</span>
+        <span>Cell Seeding Calculator</span>
+      </a>
+      <span class="topbar-note">Laboratory planning tool</span>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-copy">
+        <p class="eyebrow">EXPERIMENT PLANNER <span></span> CELL CULTURE</p>
+        <h1 id="page-title">Plan your seeding mix.</h1>
+        <p class="intro-text">Calculate the cell suspension and medium volumes for your plate, using your target cell count and stock concentration.</p>
+      </div>
+      <div class="intro-stamp" aria-hidden="true">
+        <span class="stamp-line"></span>
+        <span>PRECISE<br>BY DESIGN</span>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="panel input-panel" aria-labelledby="inputs-heading">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">01 / EXPERIMENT</p>
+            <h2 id="inputs-heading">Your parameters</h2>
+          </div>
+          <span class="required-note"><i aria-hidden="true">*</i> Required</span>
+        </div>
+
+        {% if errors %}
+          <div class="alert" role="alert" aria-labelledby="error-heading">
+            <span class="alert-icon" aria-hidden="true">!</span>
+            <div>
+              <h3 id="error-heading">Check these values</h3>
+              <ul>
+                {% for error in errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        {% endif %}
+
+        <form id="calculator-form" action="{{ url_for('index') }}" method="post">
+          <div class="field-grid">
+            <div class="field field-wide">
+              <label for="target_cells">Target cells per well <span>*</span></label>
+              <div class="input-wrap">
+                <input id="target_cells" name="target_cells" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 25,000" value="{{ values.target_cells }}" required>
+                <span class="input-suffix">cells</span>
+              </div>
+              <small>Desired number of cells in each well</small>
+            </div>
+
+            <div class="field">
+              <label for="wells">Number of wells <span>*</span></label>
+              <div class="input-wrap">
+                <input id="wells" name="wells" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 6" value="{{ values.wells }}" required>
+                <span class="input-suffix">wells</span>
+              </div>
+              <small>Total wells to seed</small>
+            </div>
+
+            <div class="field">
+              <label for="final_volume">Final volume per well <span>*</span></label>
+              <div class="input-wrap volume-wrap">
+                <input id="final_volume" name="final_volume" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 500" value="{{ values.final_volume }}" required>
+                <select id="volume_unit" name="volume_unit" aria-label="Final volume unit">
+                  <option value="uL" {% if values.volume_unit == 'uL' %}selected{% endif %}>µL</option>
+                  <option value="mL" {% if values.volume_unit == 'mL' %}selected{% endif %}>mL</option>
+                </select>
+              </div>
+              <small>Volume of the complete mix in each well</small>
+            </div>
+
+            <div class="field field-wide">
+              <label for="stock_concentration">Stock cell concentration <span>*</span></label>
+              <div class="input-wrap">
+                <input id="stock_concentration" name="stock_concentration" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 1,000,000" value="{{ values.stock_concentration }}" required>
+                <span class="input-suffix">cells/mL</span>
+              </div>
+              <small>Concentration of the available cell suspension</small>
+            </div>
+          </div>
+
+        </form>
+        <div class="form-actions">
+          <button class="button button-primary" type="submit" form="calculator-form">
+            <span>Calculate volumes</span>
+            <span class="button-arrow" aria-hidden="true">→</span>
+          </button>
+          <form class="reset-form" action="{{ url_for('reset') }}" method="get">
+            <button class="button button-reset" type="submit">Reset</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel results-panel" aria-labelledby="results-heading" aria-live="polite">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">02 / OUTPUT</p>
+            <h2 id="results-heading">Calculation results</h2>
+          </div>
+          {% if results %}<span class="complete-label"><span></span> COMPLETE</span>{% endif %}
+        </div>
+
+        {% if results %}
+          <p class="results-intro">Prepare this total mix for <strong>{{ values.wells }} wells.</strong></p>
+          <dl class="result-list">
+            <div class="result-row result-highlight">
+              <dt>Total cells required</dt>
+              <dd><strong>{{ results.total_cells }}</strong><span>cells</span></dd>
+            </div>
+            <div class="result-row">
+              <dt>Cell suspension to take</dt>
+              <dd><strong>{{ results.suspension.ul }}</strong><span>µL</span><em>{{ results.suspension.ml }} mL</em></dd>
+            </div>
+            <div class="result-row">
+              <dt>Culture medium to add</dt>
+              <dd><strong>{{ results.medium.ul }}</strong><span>µL</span><em>{{ results.medium.ml }} mL</em></dd>
+            </div>
+            <div class="result-row">
+              <dt>Final mix volume</dt>
+              <dd><strong>{{ results.final_volume.ul }}</strong><span>µL</span><em>{{ results.final_volume.ml }} mL</em></dd>
+            </div>
+            <div class="result-row result-last">
+              <dt>Final cell concentration</dt>
+              <dd><strong>{{ results.final_concentration }}</strong><span>cells/mL</span></dd>
+            </div>
+          </dl>
+          <p class="result-note"><span aria-hidden="true">i</span> Verify calculated volumes before beginning your experiment.</p>
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+            <p>Your results will appear here</p>
+            <span>Enter your experiment parameters to calculate the complete seeding mix.</span>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+
+    <footer class="page-footer">
+      <span>For laboratory planning purposes</span>
+      <span>Confirm calculations before use</span>
+    </footer>
+  </main>
+</body>
+</html>
