@@ -2,92 +2,66 @@
 
 ## Project Overview
 
-The Cell Seeding Calculator is a web application designed to help researchers and laboratory students calculate the volumes and cell concentrations required for cell seeding experiments.
+The **Cell Seeding Calculator** is a Python-based web application built with Flask to help researchers plan cell seeding experiments.
 
-The application simplifies cell seeding calculations by allowing users to enter their experimental parameters and automatically calculate the required cell suspension and culture medium volumes.
-
-The goal is to reduce manual calculations, minimize pipetting errors, and make cell seeding experiments easier to plan.
+The application calculates the number of cells and the required volumes of cell suspension and culture medium based on experimental parameters. It also includes an interactive plate map for organizing and documenting the contents of each well.
 
 ## Main Features
 
-### 1. User Input
+### 1. Cell Seeding Calculator
+- Select a plate format: 6-, 12-, 24-, 48-, or 96-well plate.
+- Specify the number of plates.
+- Choose the number of wells to seed per plate.
+- Enter the target number of cells per well.
+- Set the final volume per well.
+- Enter the stock cell suspension concentration.
+- Include an extra volume percentage to account for pipetting losses.
+- Automatically calculate:
+  - Total number of wells.
+  - Total number of cells required.
+  - Total cell suspension volume.
+  - Required culture medium volume.
+  - Final cell concentration.
 
-Users will be able to enter the following parameters:
+### 2. Interactive Plate Map
 
-- **Target cell number per well:** The desired number of cells in each well.
-- **Number of wells:** The total number of wells to be seeded.
-- **Final volume per well:** The desired volume in each well (µL or mL).
-- **Stock cell concentration:** The concentration of the available cell suspension (cells/mL).
+The Plate Map allows users to visually organize and document their experimental plates.
 
-### 2. Calculations
+- Supports 6-, 12-, 24-, 48-, and 96-well plate formats.
+- Displays a visual layout of the selected plate.
+- Click on individual wells to add or edit descriptions.
+- Assign different colors to wells to distinguish experimental groups.
+- Organize multiple plates using separate plate tabs.
+- Clear individual wells or an entire plate.
+- Automatically synchronizes the plate format and number of plates with the calculator.
+- Saves plate annotations in the browser using local storage.
 
-Based on the user inputs, the application will automatically calculate:
+### 3. Input Validation
+- Checks that numerical inputs are valid and positive where required.
+- Prevents selecting more wells than the plate capacity.
+- Displays error messages for invalid inputs.
 
-- **Total number of cells required:** Target cells per well multiplied by the number of wells.
-- **Total final volume:** Final volume per well multiplied by the number of wells.
-- **Required cell suspension volume:** Total required cells divided by stock cell concentration.
-- **Culture medium volume:** Total final volume minus the required cell suspension volume.
-- **Final cell concentration:** Total required cells divided by total final volume.
+### 4. User Interface
+- Clean and responsive design.
+- Easy-to-use calculator and interactive plate layout.
+- Calculate and Reset functionality.
 
-### 3. Results Display
+## Technologies Used
 
-The application will display the calculated results in a clear and organized format.
-
-Results should include:
-- Total number of cells required.
-- Total cell suspension volume to take from the stock.
-- Total culture medium volume to add.
-- Final volume of the complete cell suspension.
-- Final cell concentration.
-
-All volume results should be displayed in µL and mL where appropriate.
-
-### 4. Input Validation
-
-The application should validate all user inputs.
-
-- All numerical values must be positive.
-- Empty fields should not be accepted.
-- The number of wells must be a positive integer.
-- The stock concentration must be greater than zero.
-- The calculated cell suspension volume cannot exceed the total final volume.
-
-If invalid inputs are provided, the application should display a clear and helpful error message.
-
-### 5. User Interface
-
-The application should have a simple, clean, and user-friendly interface.
-
-The interface should include:
-- A title: Cell Seeding Calculator.
-- Clearly labeled input fields.
-- A Calculate button.
-- A results section.
-- An error message section when necessary.
-- A Reset button to clear all inputs and results.
-
-The design should be modern, intuitive, and suitable for use in a biological research laboratory.
-
-## Technical Requirements
-
-The application should be developed using:
-
-- **Python:** Main programming language.
-- **Flask:** Web application framework.
-- **HTML:** Structure of the web interface.
-- **CSS:** Styling and layout.
+- **Python** – calculation logic.
+- **Flask** – web application framework.
+- **HTML** – application structure.
+- **CSS** – styling and responsive layout.
+- **JavaScript** – interactive plate map and browser-side data storage.
 
 ## Project Structure
-
-The project should have the following structure:
 
 ```text
 Cell-Seeding-Calculator/
 │
-├── README.md
 ├── app.py
 ├── requirements.txt
-├── .gitignore
+├── README.md
 │
 ├── templates/
 │   └── index.html
@@ -96,45 +70,44 @@ Cell-Seeding-Calculator/
     └── style.css
 ```
 
-## Application Workflow
-
-1. The user opens the web application.
-2. The user enters the experimental parameters.
-3. The user clicks the Calculate button.
-4. Flask processes the inputs and performs the calculations.
-5. The application displays the results.
-6. The user can reset the calculator and perform another calculation.
-
-## Future Improvements
-
-Possible future features include:
-
-- Support for different cell culture plate formats (6, 12, 24, 48 and 96 wells).
-- An option to include extra volume to account for pipetting losses.
-- Saving or downloading calculation results.
-- A visual summary of the experimental setup.
-
 ## Installation and Usage
 
-1. Clone or download the repository.
-2. Install the required Python packages:
+### 1. Clone the repository
+
+```bash
+git clone <repository-url>
+cd Cell-Seeding-Calculator
+```
+
+### 2. Create and activate a virtual environment
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-3. Run the Flask application:
+### 4. Run the application
 
 ```bash
 python app.py
 ```
 
-4. Open the local application in a web browser at:
+### 5. Open the application
+
+Open your browser and navigate to:
 
 ```text
-http://127.0.0.1:5000
+http://127.0.0.1:5001
 ```
 
-## Disclaimer
+## Notes
 
-This application is intended as a calculation aid for laboratory planning. Users should verify the calculated volumes and concentrations before performing experiments.
+- Plate Map annotations are saved locally in the browser and are not stored on the Flask server.
+- Clearing browser storage or using a different browser may remove or hide saved plate annotations.
+- Always verify calculated values and experimental parameters before preparing cells for an experiment.
