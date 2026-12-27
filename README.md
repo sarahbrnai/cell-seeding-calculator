@@ -147,13 +147,3 @@ python -m unittest discover -s tests -v
 ```
 
 The test suite checks the calculation functions and verifies that different input scenarios are handled correctly.
-
-## Future Improvements
-
-Potential future additions include:
-
-- Exporting Plate Map layouts.
-- Saving and loading experimental designs.
-- Adding additional plate formats.
-- Generating a printable experimental layout.
-- Integrating image-based cell counting.
