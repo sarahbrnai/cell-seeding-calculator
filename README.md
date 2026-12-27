@@ -1,58 +1,76 @@
+
 # Cell Seeding Calculator
 
 ## Project Overview
 
-The **Cell Seeding Calculator** is a Python-based web application built with Flask to help researchers plan cell seeding experiments.
+The **Cell Seeding Calculator** is a Flask-based web application designed to help researchers plan cell seeding experiments.
 
-The application calculates the number of cells and the required volumes of cell suspension and culture medium based on experimental parameters. It also includes an interactive plate map for organizing and documenting the contents of each well.
+The application calculates the required cell suspension and culture medium volumes based on the experimental setup, including plate format, number of wells, target cell count, final volume, and stock cell concentration.
+
+It also includes an interactive Plate Map that allows users to organize and annotate experimental conditions across multiple plates.
 
 ## Main Features
 
 ### 1. Cell Seeding Calculator
-- Select a plate format: 6-, 12-, 24-, 48-, or 96-well plate.
-- Specify the number of plates.
-- Choose the number of wells to seed per plate.
-- Enter the target number of cells per well.
-- Set the final volume per well.
-- Enter the stock cell suspension concentration.
-- Include an extra volume percentage to account for pipetting losses.
-- Automatically calculate:
-  - Total number of wells.
-  - Total number of cells required.
-  - Total cell suspension volume.
-  - Required culture medium volume.
-  - Final cell concentration.
 
-### 2. Interactive Plate Map
+- Supports 6-, 12-, 24-, 48-, and 96-well plates.
+- Allows users to specify the number of plates and the number of wells used per plate.
+- Calculates the total number of cells required.
+- Calculates the cell suspension volume needed from the stock solution.
+- Calculates the culture medium volume required.
+- Supports optional extra volume to compensate for pipetting losses.
+- Supports both µL and mL volume units.
+- Displays the final cell concentration in the prepared mixture.
+- Includes input validation and error messages.
 
-The Plate Map allows users to visually organize and document their experimental plates.
+### 2. Scientific Notation and Pipetting Warning
 
-- Supports 6-, 12-, 24-, 48-, and 96-well plate formats.
-- Displays a visual layout of the selected plate.
-- Click on individual wells to add or edit descriptions.
-- Assign different colors to wells to distinguish experimental groups.
-- Organize multiple plates using separate plate tabs.
-- Clear individual wells or an entire plate.
-- Automatically synchronizes the plate format and number of plates with the calculator.
-- Saves plate annotations in the browser using local storage.
+- Accepts scientific notation for cell concentration inputs (e.g., `1e6` cells/mL).
+- Displays a warning when the calculated cell suspension volume is below 1 µL.
+- Highlights potential pipetting accuracy limitations.
+- The warning is informational and does not indicate a calculation error.
 
-### 3. Input Validation
-- Checks that numerical inputs are valid and positive where required.
-- Prevents selecting more wells than the plate capacity.
-- Displays error messages for invalid inputs.
+### 3. Interactive Plate Map
 
-### 4. User Interface
-- Clean and responsive design.
-- Easy-to-use calculator and interactive plate layout.
-- Calculate and Reset functionality.
+The Plate Map helps users organize their experimental layout.
+
+Features include:
+
+- Visual representation of 6-, 12-, 24-, 48-, and 96-well plates.
+- Support for multiple plates.
+- Ability to assign sample names, treatments, and controls to individual wells.
+- Color coding for different experimental groups.
+- Editing and clearing individual wells.
+- Clearing all annotations from the current plate.
+- Automatic saving using browser `localStorage`.
+- Synchronization of plate format and number of plates with the calculator.
+
+**Note:** Plate Map annotations are saved locally in the browser. They are not stored on the Flask server and are not automatically synchronized between browsers or devices.
+
+### 4. Calculation Logic and Automated Tests
+
+The calculation logic is separated from the Flask application into `calculations.py`.
+
+Automated tests are implemented using Python's built-in `unittest` framework.
+
+The tests cover:
+
+- Cell and volume calculations.
+- Extra volume calculations.
+- µL and mL conversions.
+- Scientific notation inputs.
+- Low-volume pipetting warnings.
+- Invalid calculation scenarios.
 
 ## Technologies Used
 
-- **Python** – calculation logic.
+- **Python** – calculation logic and application backend.
 - **Flask** – web application framework.
 - **HTML** – application structure.
 - **CSS** – styling and responsive layout.
-- **JavaScript** – interactive plate map and browser-side data storage.
+- **JavaScript** – interactive Plate Map functionality.
+- **localStorage** – saving Plate Map annotations in the browser.
+- **unittest** – automated testing of calculation logic.
 
 ## Project Structure
 
@@ -60,8 +78,13 @@ The Plate Map allows users to visually organize and document their experimental 
 Cell-Seeding-Calculator/
 │
 ├── app.py
+├── calculations.py
 ├── requirements.txt
 ├── README.md
+│
+├── tests/
+│   ├── __init__.py
+│   └── test_calculations.py
 │
 ├── templates/
 │   └── index.html
@@ -70,7 +93,7 @@ Cell-Seeding-Calculator/
     └── style.css
 ```
 
-## Installation and Usage
+## Installation and Setup
 
 ### 1. Clone the repository
 
@@ -79,26 +102,33 @@ git clone <repository-url>
 cd Cell-Seeding-Calculator
 ```
 
-### 2. Create and activate a virtual environment
+### 2. Create a virtual environment
 
 ```bash
 python3 -m venv .venv
+```
+
+### 3. Activate the virtual environment
+
+For macOS and Linux:
+
+```bash
 source .venv/bin/activate
 ```
 
-### 3. Install dependencies
+### 4. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Run the application
+## Running the Application
+
+Start the Flask application:
 
 ```bash
 python app.py
 ```
-
-### 5. Open the application
 
 Open your browser and navigate to:
 
@@ -106,8 +136,24 @@ Open your browser and navigate to:
 http://127.0.0.1:5001
 ```
 
-## Notes
+## Running Tests
 
-- Plate Map annotations are saved locally in the browser and are not stored on the Flask server.
-- Clearing browser storage or using a different browser may remove or hide saved plate annotations.
-- Always verify calculated values and experimental parameters before preparing cells for an experiment.
+The calculation logic is tested separately from the Flask application.
+
+To run the automated tests:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The test suite checks the calculation functions and verifies that different input scenarios are handled correctly.
+
+## Future Improvements
+
+Potential future additions include:
+
+- Exporting Plate Map layouts.
+- Saving and loading experimental designs.
+- Adding additional plate formats.
+- Generating a printable experimental layout.
+- Integrating image-based cell counting.

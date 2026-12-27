@@ -1021,3 +1021,17 @@ label span {
     gap: 3px;
   }
 }
+
+
+/* Warning displayed when the cell suspension volume is below 1 µL */
+.pipetting-warning {
+    margin: 12px 0;
+    padding: 12px 14px;
+    border-left: 3px solid #d99a36;
+    border-radius: 6px;
+    background: #fff8eb;
+    color: #79521d;
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
