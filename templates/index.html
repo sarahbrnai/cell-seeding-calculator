@@ -21,7 +21,10 @@
       <div class="intro-copy">
         <p class="eyebrow">EXPERIMENT PLANNER <span></span> CELL CULTURE</p>
         <h1 id="page-title">Plan your seeding mix.</h1>
-        <p class="intro-text">Calculate the cell suspension and medium volumes for your plate, using your target cell count and stock concentration.</p>
+        <p class="intro-text">
+          Calculate the cell suspension and medium volumes for your experiment,
+          based on your plate format, number of wells, target cell count and stock concentration.
+        </p>
       </div>
       <div class="intro-stamp" aria-hidden="true">
         <span class="stamp-line"></span>
@@ -55,28 +58,95 @@
 
         <form id="calculator-form" action="{{ url_for('index') }}" method="post">
           <div class="field-grid">
+
+            <div class="field">
+              <label for="plate_format">Plate format <span>*</span></label>
+              <div class="input-wrap">
+                <select id="plate_format" name="plate_format" required>
+                  <option value="6" {% if values.plate_format == '6' %}selected{% endif %}>6-well plate</option>
+                  <option value="12" {% if values.plate_format == '12' %}selected{% endif %}>12-well plate</option>
+                  <option value="24" {% if values.plate_format == '24' %}selected{% endif %}>24-well plate</option>
+                  <option value="48" {% if values.plate_format == '48' %}selected{% endif %}>48-well plate</option>
+                  <option value="96" {% if values.plate_format == '96' %}selected{% endif %}>96-well plate</option>
+                </select>
+              </div>
+              <small>Select the plate type you are using</small>
+            </div>
+
+            <div class="field">
+              <label for="number_plates">Number of plates <span>*</span></label>
+              <div class="input-wrap">
+                <input
+                  id="number_plates"
+                  name="number_plates"
+                  type="number"
+                  min="1"
+                  step="1"
+                  inputmode="numeric"
+                  placeholder="e.g. 2"
+                  value="{{ values.number_plates }}"
+                  required
+                >
+                <span class="input-suffix">plates</span>
+              </div>
+              <small>How many plates will you use?</small>
+            </div>
+
+            <div class="field field-wide">
+              <label for="wells_per_plate">Wells per plate <span>*</span></label>
+              <div class="input-wrap">
+                <input
+                  id="wells_per_plate"
+                  name="wells_per_plate"
+                  type="number"
+                  min="1"
+                  step="1"
+                  inputmode="numeric"
+                  placeholder="e.g. 14"
+                  value="{{ values.wells_per_plate }}"
+                  required
+                >
+                <span class="input-suffix">wells / plate</span>
+              </div>
+              <small>
+                Enter the number of wells you will actually seed on each plate.
+                You can use fewer than the plate capacity.
+              </small>
+            </div>
+
             <div class="field field-wide">
               <label for="target_cells">Target cells per well <span>*</span></label>
               <div class="input-wrap">
-                <input id="target_cells" name="target_cells" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 25,000" value="{{ values.target_cells }}" required>
+                <input
+                  id="target_cells"
+                  name="target_cells"
+                  type="number"
+                  min="0"
+                  step="any"
+                  inputmode="decimal"
+                  placeholder="e.g. 25,000"
+                  value="{{ values.target_cells }}"
+                  required
+                >
                 <span class="input-suffix">cells</span>
               </div>
               <small>Desired number of cells in each well</small>
             </div>
 
             <div class="field">
-              <label for="wells">Number of wells <span>*</span></label>
-              <div class="input-wrap">
-                <input id="wells" name="wells" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 6" value="{{ values.wells }}" required>
-                <span class="input-suffix">wells</span>
-              </div>
-              <small>Total wells to seed</small>
-            </div>
-
-            <div class="field">
               <label for="final_volume">Final volume per well <span>*</span></label>
               <div class="input-wrap volume-wrap">
-                <input id="final_volume" name="final_volume" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 500" value="{{ values.final_volume }}" required>
+                <input
+                  id="final_volume"
+                  name="final_volume"
+                  type="number"
+                  min="0"
+                  step="any"
+                  inputmode="decimal"
+                  placeholder="e.g. 500"
+                  value="{{ values.final_volume }}"
+                  required
+                >
                 <select id="volume_unit" name="volume_unit" aria-label="Final volume unit">
                   <option value="uL" {% if values.volume_unit == 'uL' %}selected{% endif %}>µL</option>
                   <option value="mL" {% if values.volume_unit == 'mL' %}selected{% endif %}>mL</option>
@@ -85,22 +155,55 @@
               <small>Volume of the complete mix in each well</small>
             </div>
 
-            <div class="field field-wide">
+            <div class="field">
               <label for="stock_concentration">Stock cell concentration <span>*</span></label>
               <div class="input-wrap">
-                <input id="stock_concentration" name="stock_concentration" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 1,000,000" value="{{ values.stock_concentration }}" required>
+                <input
+                  id="stock_concentration"
+                  name="stock_concentration"
+                  type="number"
+                  min="0"
+                  step="any"
+                  inputmode="decimal"
+                  placeholder="e.g. 1,000,000"
+                  value="{{ values.stock_concentration }}"
+                  required
+                >
                 <span class="input-suffix">cells/mL</span>
               </div>
               <small>Concentration of the available cell suspension</small>
             </div>
-          </div>
 
+            <div class="field">
+              <label for="extra_volume">Extra volume (%)</label>
+              <div class="input-wrap">
+                <input
+                  id="extra_volume"
+                  name="extra_volume"
+                  type="number"
+                  min="0"
+                  step="any"
+                  inputmode="decimal"
+                  placeholder="e.g. 10"
+                  value="{{ values.extra_volume }}"
+                >
+                <span class="input-suffix">%</span>
+              </div>
+              <small>
+                Optional extra volume to compensate for pipetting losses.
+                Enter 0 for no extra volume.
+              </small>
+            </div>
+
+          </div>
         </form>
+
         <div class="form-actions">
           <button class="button button-primary" type="submit" form="calculator-form">
             <span>Calculate volumes</span>
             <span class="button-arrow" aria-hidden="true">→</span>
           </button>
+
           <form class="reset-form" action="{{ url_for('reset') }}" method="get">
             <button class="button button-reset" type="submit">Reset</button>
           </form>
@@ -113,43 +216,508 @@
             <p class="section-kicker">02 / OUTPUT</p>
             <h2 id="results-heading">Calculation results</h2>
           </div>
-          {% if results %}<span class="complete-label"><span></span> COMPLETE</span>{% endif %}
+          {% if results %}
+            <span class="complete-label"><span></span> COMPLETE</span>
+          {% endif %}
         </div>
 
         {% if results %}
-          <p class="results-intro">Prepare this total mix for <strong>{{ values.wells }} wells.</strong></p>
+          <p class="results-intro">
+            Prepare this mix for
+            <strong>{{ results.total_wells }} wells</strong>
+            across
+            <strong>{{ results.number_plates }} plate(s).</strong>
+          </p>
+
           <dl class="result-list">
-            <div class="result-row result-highlight">
-              <dt>Total cells required</dt>
-              <dd><strong>{{ results.total_cells }}</strong><span>cells</span></dd>
+
+            <div class="result-row">
+              <dt>Plate format</dt>
+              <dd>
+                <strong>{{ results.plate_format }}</strong>
+                <span>-well</span>
+              </dd>
             </div>
+
+            <div class="result-row">
+              <dt>Wells per plate</dt>
+              <dd>
+                <strong>{{ results.wells_per_plate }}</strong>
+                <span>wells</span>
+              </dd>
+            </div>
+
+            <div class="result-row">
+              <dt>Extra volume</dt>
+              <dd>
+                <strong>{{ results.extra_volume }}</strong>
+                <span>%</span>
+              </dd>
+            </div>
+
+            <div class="result-row">
+              <dt>Cells required (without extra)</dt>
+              <dd>
+                <strong>{{ results.total_cells }}</strong>
+                <span>cells</span>
+              </dd>
+            </div>
+
+            <div class="result-row result-highlight">
+              <dt>Cells to prepare (including extra)</dt>
+              <dd>
+                <strong>{{ results.prepared_cells }}</strong>
+                <span>cells</span>
+              </dd>
+            </div>
+
             <div class="result-row">
               <dt>Cell suspension to take</dt>
-              <dd><strong>{{ results.suspension.ul }}</strong><span>µL</span><em>{{ results.suspension.ml }} mL</em></dd>
+              <dd>
+                <strong>{{ results.suspension.ul }}</strong>
+                <span>µL</span>
+                <em>{{ results.suspension.ml }} mL</em>
+              </dd>
             </div>
+
             <div class="result-row">
               <dt>Culture medium to add</dt>
-              <dd><strong>{{ results.medium.ul }}</strong><span>µL</span><em>{{ results.medium.ml }} mL</em></dd>
+              <dd>
+                <strong>{{ results.medium.ul }}</strong>
+                <span>µL</span>
+                <em>{{ results.medium.ml }} mL</em>
+              </dd>
             </div>
+
             <div class="result-row">
               <dt>Final mix volume</dt>
-              <dd><strong>{{ results.final_volume.ul }}</strong><span>µL</span><em>{{ results.final_volume.ml }} mL</em></dd>
+              <dd>
+                <strong>{{ results.final_volume.ul }}</strong>
+                <span>µL</span>
+                <em>{{ results.final_volume.ml }} mL</em>
+              </dd>
             </div>
+
             <div class="result-row result-last">
               <dt>Final cell concentration</dt>
-              <dd><strong>{{ results.final_concentration }}</strong><span>cells/mL</span></dd>
+              <dd>
+                <strong>{{ results.final_concentration }}</strong>
+                <span>cells/mL</span>
+              </dd>
             </div>
+
           </dl>
-          <p class="result-note"><span aria-hidden="true">i</span> Verify calculated volumes before beginning your experiment.</p>
+
+          <p class="result-note">
+            <span aria-hidden="true">i</span>
+            Verify calculated volumes before beginning your experiment.
+          </p>
+
         {% else %}
           <div class="empty-state">
-            <div class="empty-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="empty-mark" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
             <p>Your results will appear here</p>
-            <span>Enter your experiment parameters to calculate the complete seeding mix.</span>
+            <span>
+              Enter your experiment parameters to calculate the complete seeding mix.
+            </span>
           </div>
         {% endif %}
       </section>
     </div>
+
+    <!-- PLATE MAP SECTION -->
+    <section class="panel plate-map-panel" aria-labelledby="plate-map-heading">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">03 / EXPERIMENT DESIGN</p>
+          <h2 id="plate-map-heading">Plate Map</h2>
+        </div>
+        <span class="plate-save-status" id="plate-save-status">Auto-save enabled</span>
+      </div>
+
+      <p class="plate-map-intro">
+        Click any well to assign a sample, treatment or control.
+        Your plate layout is saved automatically in this browser.
+      </p>
+
+      <div class="plate-toolbar">
+        <div class="plate-control">
+          <label for="map-plate-format">Plate format</label>
+          <select id="map-plate-format">
+            <option value="6">6-well</option>
+            <option value="12">12-well</option>
+            <option value="24" selected>24-well</option>
+            <option value="48">48-well</option>
+            <option value="96">96-well</option>
+          </select>
+        </div>
+
+        <div class="plate-control">
+          <label for="map-plate-count">Number of plates</label>
+          <select id="map-plate-count">
+            <option value="1">Plate 1</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="plate-tabs" id="plate-tabs" aria-label="Select plate"></div>
+
+      <div class="plate-board">
+        <div class="plate-board-heading">
+          <span id="plate-board-title">Plate 1 · 24 wells</span>
+          <span id="plate-well-count">0 assigned</span>
+        </div>
+
+        <div class="plate-grid-wrap">
+          <div class="plate-grid" id="plate-grid"></div>
+        </div>
+
+        <div class="plate-legend">
+          <span><i class="legend-dot legend-empty"></i> Empty</span>
+          <span><i class="legend-dot legend-green"></i> Control</span>
+          <span><i class="legend-dot legend-blue"></i> Treatment</span>
+          <span><i class="legend-dot legend-orange"></i> Other</span>
+        </div>
+      </div>
+
+      <div class="well-editor" id="well-editor">
+        <div class="well-editor-heading">
+          <div>
+            <p class="section-kicker">SELECTED WELL</p>
+            <h3 id="selected-well-title">Well A1</h3>
+          </div>
+          <span class="well-editor-hint">Edit well information</span>
+        </div>
+
+        <div class="well-editor-fields">
+          <div class="field">
+            <label for="well-description">Sample / treatment name</label>
+            <input
+              type="text"
+              id="well-description"
+              placeholder="e.g. Control, Virus, Treatment 1"
+              maxlength="60"
+            >
+          </div>
+
+          <div class="field">
+            <label for="well-color">Group color</label>
+            <select id="well-color">
+              <option value="">No color</option>
+              <option value="green">Green — Control</option>
+              <option value="blue">Blue — Treatment</option>
+              <option value="orange">Orange — Other</option>
+              <option value="purple">Purple — Group 4</option>
+              <option value="yellow">Yellow — Group 5</option>
+              <option value="pink">Pink — Group 6</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="well-editor-actions">
+          <button type="button" class="button button-reset" id="clear-well">
+            Clear well
+          </button>
+          <span id="well-save-message">Changes save automatically</span>
+        </div>
+      </div>
+
+      <div class="plate-map-footer">
+        <span id="plate-summary">No wells assigned yet.</span>
+        <button type="button" class="button button-reset" id="clear-plate">
+          Clear current plate
+        </button>
+      </div>
+    </section>
+
+    <script>
+      (() => {
+        const STORAGE_KEY = "cellSeedingPlateMap_v1";
+
+        const layouts = {
+          "6":  { rows: 2, cols: 3 },
+          "12": { rows: 3, cols: 4 },
+          "24": { rows: 4, cols: 6 },
+          "48": { rows: 6, cols: 8 },
+          "96": { rows: 8, cols: 12 }
+        };
+
+        const colors = {
+          green: "#dceee2",
+          blue: "#dceaf7",
+          orange: "#fbe5d8",
+          purple: "#e9e0f5",
+          yellow: "#f8f0c9",
+          pink: "#f7dfeb"
+        };
+
+        const formatSelect = document.getElementById("map-plate-format");
+        const countSelect = document.getElementById("map-plate-count");
+        const plateTabs = document.getElementById("plate-tabs");
+        const plateGrid = document.getElementById("plate-grid");
+        const boardTitle = document.getElementById("plate-board-title");
+        const wellCount = document.getElementById("plate-well-count");
+        const selectedTitle = document.getElementById("selected-well-title");
+        const descriptionInput = document.getElementById("well-description");
+        const colorSelect = document.getElementById("well-color");
+        const saveStatus = document.getElementById("plate-save-status");
+        const summary = document.getElementById("plate-summary");
+        const clearWellButton = document.getElementById("clear-well");
+        const clearPlateButton = document.getElementById("clear-plate");
+
+        let data = loadData();
+        let currentPlate = 1;
+        let selectedWell = "A1";
+
+        function loadData() {
+          try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            return saved ? JSON.parse(saved) : {};
+          } catch (error) {
+            return {};
+          }
+        }
+
+        function saveData() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            saveStatus.textContent = "Saved in this browser";
+          } catch (error) {
+            saveStatus.textContent = "Could not save changes";
+          }
+        }
+
+        function getPlateKey() {
+          return `${formatSelect.value}_plate_${currentPlate}`;
+        }
+
+        function getCurrentPlateData() {
+          const key = getPlateKey();
+
+          if (!data[key]) {
+            data[key] = {};
+          }
+
+          return data[key];
+        }
+
+        function getWellData(well) {
+          return getCurrentPlateData()[well] || {
+            description: "",
+            color: ""
+          };
+        }
+
+        function createWellName(row, column) {
+          return `${String.fromCharCode(65 + row)}${column + 1}`;
+        }
+
+        function updatePlateCount() {
+          const calculatorCount = document.getElementById("number_plates");
+          const requestedCount = Math.max(
+            1,
+            Math.min(50, Number(calculatorCount?.value) || 1)
+          );
+
+          const previousCount = Number(countSelect.value) || 1;
+
+          countSelect.innerHTML = "";
+
+          for (let i = 1; i <= requestedCount; i++) {
+            const option = document.createElement("option");
+            option.value = i;
+            option.textContent = `Plate ${i}`;
+            countSelect.appendChild(option);
+          }
+
+          currentPlate = Math.min(previousCount, requestedCount);
+          countSelect.value = currentPlate;
+        }
+
+        function renderTabs() {
+          plateTabs.innerHTML = "";
+
+          const count = Number(countSelect.value);
+
+          for (let i = 1; i <= count; i++) {
+            const tab = document.createElement("button");
+            tab.type = "button";
+            tab.className = "plate-tab";
+            tab.textContent = `Plate ${i}`;
+
+            if (i === currentPlate) {
+              tab.classList.add("active");
+            }
+
+            tab.addEventListener("click", () => {
+              currentPlate = i;
+              selectedWell = "A1";
+              render();
+            });
+
+            plateTabs.appendChild(tab);
+          }
+        }
+
+        function renderGrid() {
+          const layout = layouts[formatSelect.value];
+          const plateData = getCurrentPlateData();
+
+          plateGrid.innerHTML = "";
+          plateGrid.style.setProperty("--plate-columns", layout.cols);
+
+          for (let row = 0; row < layout.rows; row++) {
+            for (let col = 0; col < layout.cols; col++) {
+              const name = createWellName(row, col);
+              const wellData = plateData[name] || {};
+              const button = document.createElement("button");
+
+              button.type = "button";
+              button.className = "plate-well";
+              button.setAttribute("aria-label", `Well ${name}`);
+
+              if (selectedWell === name) {
+                button.classList.add("selected");
+              }
+
+              if (wellData.description) {
+                button.classList.add("assigned");
+              }
+
+              if (wellData.color && colors[wellData.color]) {
+                button.style.backgroundColor = colors[wellData.color];
+              }
+
+              const nameLabel = document.createElement("span");
+              nameLabel.className = "well-name";
+              nameLabel.textContent = name;
+              button.appendChild(nameLabel);
+
+              if (wellData.description) {
+                const descriptionLabel = document.createElement("span");
+                descriptionLabel.className = "well-description";
+                descriptionLabel.textContent = wellData.description;
+                button.appendChild(descriptionLabel);
+              }
+
+              button.addEventListener("click", () => {
+                selectedWell = name;
+                render();
+                descriptionInput.focus();
+              });
+
+              plateGrid.appendChild(button);
+            }
+          }
+
+          const assigned = Object.values(plateData).filter(
+            item => item && item.description && item.description.trim()
+          ).length;
+
+          wellCount.textContent = `${assigned} assigned`;
+          boardTitle.textContent =
+            `Plate ${currentPlate} · ${formatSelect.value} wells`;
+
+          summary.textContent = assigned
+            ? `${assigned} well(s) assigned on Plate ${currentPlate}.`
+            : "No wells assigned on this plate yet.";
+        }
+
+        function renderEditor() {
+          const wellData = getWellData(selectedWell);
+
+          selectedTitle.textContent = `Well ${selectedWell}`;
+          descriptionInput.value = wellData.description || "";
+          colorSelect.value = wellData.color || "";
+        }
+
+        function render() {
+          renderTabs();
+          renderGrid();
+          renderEditor();
+        }
+
+        function updateSelectedWell() {
+          const plateData = getCurrentPlateData();
+
+          const description = descriptionInput.value.trim();
+          const color = colorSelect.value;
+
+          if (!description && !color) {
+            delete plateData[selectedWell];
+          } else {
+            plateData[selectedWell] = {
+              description,
+              color
+            };
+          }
+
+          saveData();
+          renderGrid();
+        }
+
+        descriptionInput.addEventListener("input", updateSelectedWell);
+        colorSelect.addEventListener("change", updateSelectedWell);
+
+        clearWellButton.addEventListener("click", () => {
+          delete getCurrentPlateData()[selectedWell];
+          saveData();
+          render();
+          descriptionInput.focus();
+        });
+
+        clearPlateButton.addEventListener("click", () => {
+          const confirmed = window.confirm(
+            `Clear all well information from Plate ${currentPlate}?`
+          );
+
+          if (!confirmed) return;
+
+          data[getPlateKey()] = {};
+          selectedWell = "A1";
+          saveData();
+          render();
+        });
+
+        formatSelect.addEventListener("change", () => {
+          selectedWell = "A1";
+          render();
+          saveData();
+        });
+
+        countSelect.addEventListener("change", () => {
+          currentPlate = Number(countSelect.value);
+          selectedWell = "A1";
+          render();
+        });
+
+        const calculatorFormat = document.getElementById("plate_format");
+        const calculatorCount = document.getElementById("number_plates");
+
+        if (calculatorFormat) {
+          formatSelect.value = calculatorFormat.value;
+
+          calculatorFormat.addEventListener("change", () => {
+            formatSelect.value = calculatorFormat.value;
+            selectedWell = "A1";
+            render();
+          });
+        }
+
+        if (calculatorCount) {
+          updatePlateCount();
+
+          calculatorCount.addEventListener("input", () => {
+            updatePlateCount();
+            render();
+          });
+        }
+
+        render();
+      })();
+    </script>
 
     <footer class="page-footer">
       <span>For laboratory planning purposes</span>
