@@ -25,6 +25,16 @@ from calculations import (
 app = Flask(__name__)
 
 
+# Standard plate dimensions: rows x columns.
+STANDARD_PLATE_DIMENSIONS = {
+    "6": (2, 3),
+    "12": (3, 4),
+    "24": (4, 6),
+    "48": (6, 8),
+    "96": (8, 12),
+}
+
+
 # Fields used by the Experiment Note feature.
 EXPERIMENT_NOTE_FIELDS = {
     "experiment_title": "Experiment title",
@@ -44,19 +54,27 @@ def get_experiment_note(form_data):
     }
 
 
-def calculate_form_data(form_data):
-    """Validate inputs and calculate the cell seeding volumes."""
+def get_default_values():
+    """Return the default calculator input values."""
 
-    values = {
+    return {
         "plate_format": "24",
         "number_plates": "1",
         "wells_per_plate": "24",
+        "custom_rows": "4",
+        "custom_columns": "8",
         "target_cells": "",
         "final_volume": "",
         "volume_unit": "uL",
         "stock_concentration": "",
         "extra_volume": "10",
     }
+
+
+def calculate_form_data(form_data):
+    """Validate inputs and calculate the cell seeding volumes."""
+
+    values = get_default_values()
 
     values.update({
         key: form_data.get(key, values[key])
@@ -66,22 +84,61 @@ def calculate_form_data(form_data):
     errors = []
     results = None
 
-    # Validate plate format.
     plate_format = values["plate_format"]
 
-    if plate_format not in PLATE_FORMATS:
-        errors.append("Please select a valid plate format.")
-        plate_capacity = None
-    else:
+    # Determine plate capacity and dimensions.
+    if plate_format == "custom":
+
+        plate_rows = parse_positive_integer(
+            values["custom_rows"],
+            "Custom plate rows",
+            errors,
+        )
+
+        plate_columns = parse_positive_integer(
+            values["custom_columns"],
+            "Custom plate columns",
+            errors,
+        )
+
+        if plate_rows is not None and plate_columns is not None:
+            plate_capacity = plate_rows * plate_columns
+        else:
+            plate_capacity = None
+
+        plate_label = (
+            f"Custom ({plate_rows} x {plate_columns})"
+            if plate_rows is not None and plate_columns is not None
+            else "Custom"
+        )
+
+    elif plate_format in PLATE_FORMATS:
+
         plate_capacity = PLATE_FORMATS[plate_format]
 
-    # Validate plate and well numbers.
+        plate_rows, plate_columns = (
+            STANDARD_PLATE_DIMENSIONS[plate_format]
+        )
+
+        plate_label = f"{plate_format}-well"
+
+    else:
+
+        errors.append("Please select a valid plate format.")
+
+        plate_capacity = None
+        plate_rows = None
+        plate_columns = None
+        plate_label = "Unknown"
+
+    # Validate number of plates.
     number_plates = parse_positive_integer(
         values["number_plates"],
         "Number of plates",
         errors,
     )
 
+    # Validate number of wells used per plate.
     wells_per_plate = parse_positive_integer(
         values["wells_per_plate"],
         "Number of wells per plate",
@@ -94,7 +151,7 @@ def calculate_form_data(form_data):
         and wells_per_plate > plate_capacity
     ):
         errors.append(
-            f"A {plate_format}-well plate can contain at most "
+            f"This plate can contain at most "
             f"{plate_capacity} wells."
         )
 
@@ -143,6 +200,10 @@ def calculate_form_data(form_data):
 
             results = {
                 "plate_format": plate_format,
+                "plate_label": plate_label,
+                "plate_rows": plate_rows,
+                "plate_columns": plate_columns,
+                "plate_capacity": plate_capacity,
                 "number_plates": number_plates,
                 "wells_per_plate": wells_per_plate,
                 "extra_volume": format_number(extra_volume),
@@ -172,15 +233,24 @@ def make_export_rows(values, results, experiment_note=None):
         ["Section", "Parameter", "Value"],
 
         ["Inputs", "Plate format",
-         f'{results["plate_format"]}-well'],
+         results["plate_label"]],
+
+        ["Inputs", "Plate rows",
+         results["plate_rows"]],
+
+        ["Inputs", "Plate columns",
+         results["plate_columns"]],
+
+        ["Inputs", "Plate capacity",
+         results["plate_capacity"]],
 
         ["Inputs", "Number of plates",
          results["number_plates"]],
 
-        ["Inputs", "Wells per plate",
+        ["Inputs", "Wells used per plate",
          results["wells_per_plate"]],
 
-        ["Inputs", "Total wells",
+        ["Inputs", "Total wells used",
          results["total_wells"]],
 
         ["Inputs", "Target cells per well",
@@ -244,17 +314,7 @@ def index():
         experiment_note = get_experiment_note(request.form)
 
     else:
-        values = {
-            "plate_format": "24",
-            "number_plates": "1",
-            "wells_per_plate": "24",
-            "target_cells": "",
-            "final_volume": "",
-            "volume_unit": "uL",
-            "stock_concentration": "",
-            "extra_volume": "10",
-        }
-
+        values = get_default_values()
         errors = []
         results = None
         experiment_note = get_experiment_note({})
