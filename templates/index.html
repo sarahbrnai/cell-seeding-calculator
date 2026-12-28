@@ -7,16 +7,13 @@
   <meta name="theme-color" content="#f2f6f2">
   <title>Cell Seeding Calculator</title>
 
-  <!-- Load the project's CSS file -->
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
   <main class="page-shell">
 
-    <!-- =====================================================
-         HEADER
-         ===================================================== -->
+    <!-- HEADER -->
     <header class="topbar">
       <a class="wordmark" href="{{ url_for('index') }}" aria-label="Cell Seeding Calculator home">
         <span class="mark" aria-hidden="true">CS</span>
@@ -26,9 +23,7 @@
     </header>
 
 
-    <!-- =====================================================
-         INTRODUCTION
-         ===================================================== -->
+    <!-- INTRODUCTION -->
     <section class="intro" aria-labelledby="page-title">
       <div class="intro-copy">
         <p class="eyebrow">EXPERIMENT PLANNER <span></span> CELL CULTURE</p>
@@ -48,14 +43,10 @@
     </section>
 
 
-    <!-- =====================================================
-         MAIN WORKSPACE
-         ===================================================== -->
+    <!-- MAIN WORKSPACE -->
     <div class="workspace">
 
-      <!-- ===================================================
-           01. CALCULATOR INPUTS
-           =================================================== -->
+      <!-- 01. CALCULATOR INPUTS -->
       <section class="panel input-panel" aria-labelledby="inputs-heading">
 
         <div class="section-heading">
@@ -68,7 +59,7 @@
         </div>
 
 
-        <!-- Display validation errors returned by Flask -->
+        <!-- Validation errors -->
         {% if errors %}
           <div class="alert" role="alert" aria-labelledby="error-heading">
             <span class="alert-icon" aria-hidden="true">!</span>
@@ -232,7 +223,6 @@
                 <span class="input-suffix">cells/mL</span>
               </div>
 
-              <!-- Scientific notation is supported by Python's Decimal -->
               <small>
                 Concentration of the available cell suspension.
                 Scientific notation is accepted (e.g. 1e6 cells/mL).
@@ -269,7 +259,7 @@
         </form>
 
 
-        <!-- Form buttons -->
+        <!-- Calculator buttons -->
         <div class="form-actions">
 
           <button class="button button-primary" type="submit" form="calculator-form">
@@ -285,10 +275,7 @@
       </section>
 
 
-
-      <!-- ===================================================
-           02. CALCULATION RESULTS
-           =================================================== -->
+      <!-- 02. CALCULATION RESULTS -->
       <section class="panel results-panel" aria-labelledby="results-heading" aria-live="polite">
 
         <div class="section-heading">
@@ -315,7 +302,6 @@
 
           <dl class="result-list">
 
-            <!-- Plate format -->
             <div class="result-row">
               <dt>Plate format</dt>
               <dd>
@@ -325,7 +311,6 @@
             </div>
 
 
-            <!-- Wells per plate -->
             <div class="result-row">
               <dt>Wells per plate</dt>
               <dd>
@@ -335,7 +320,6 @@
             </div>
 
 
-            <!-- Extra volume -->
             <div class="result-row">
               <dt>Extra volume</dt>
               <dd>
@@ -345,7 +329,6 @@
             </div>
 
 
-            <!-- Required cells before extra volume -->
             <div class="result-row">
               <dt>Cells required (without extra)</dt>
               <dd>
@@ -355,7 +338,6 @@
             </div>
 
 
-            <!-- Total cells including extra volume -->
             <div class="result-row result-highlight">
               <dt>Cells to prepare (including extra)</dt>
               <dd>
@@ -365,7 +347,6 @@
             </div>
 
 
-            <!-- Cell suspension volume -->
             <div class="result-row">
               <dt>Cell suspension to take</dt>
               <dd>
@@ -376,7 +357,6 @@
             </div>
 
 
-            <!-- Pipetting warning: shown only below 1 µL -->
             {% if results.low_suspension_volume %}
               <div class="pipetting-warning" role="alert">
                 <strong>Low-volume warning:</strong>
@@ -391,7 +371,6 @@
             {% endif %}
 
 
-            <!-- Culture medium volume -->
             <div class="result-row">
               <dt>Culture medium to add</dt>
               <dd>
@@ -402,7 +381,6 @@
             </div>
 
 
-            <!-- Final mix volume -->
             <div class="result-row">
               <dt>Final mix volume</dt>
               <dd>
@@ -413,7 +391,6 @@
             </div>
 
 
-            <!-- Final cell concentration -->
             <div class="result-row result-last">
               <dt>Final cell concentration</dt>
               <dd>
@@ -425,8 +402,7 @@
           </dl>
 
 
-
-          <!-- Experiment summary and export options -->
+          <!-- EXPERIMENT SUMMARY -->
           <section class="experiment-summary" aria-labelledby="summary-heading">
 
             <div class="summary-heading-row">
@@ -444,7 +420,9 @@
               </button>
             </div>
 
+
             <div id="summary-copy-content" class="summary-copy-content">
+
               <p><strong>Cell Seeding Experiment</strong></p>
 
               <ul>
@@ -453,32 +431,39 @@
                 <li>Wells per plate: {{ results.wells_per_plate }}</li>
                 <li>Total wells: {{ results.total_wells }}</li>
                 <li>Target cells per well: {{ values.target_cells }}</li>
+
                 <li>
                   Final volume per well:
                   {{ values.final_volume }}
                   {{ 'µL' if values.volume_unit == 'uL' else 'mL' }}
                 </li>
+
                 <li>Stock concentration: {{ values.stock_concentration }} cells/mL</li>
                 <li>Extra volume: {{ results.extra_volume }}%</li>
                 <li>Cells required: {{ results.total_cells }} cells</li>
                 <li>Cells to prepare: {{ results.prepared_cells }} cells</li>
+
                 <li>
                   Cell suspension:
                   {{ results.suspension.ul }} µL
                   ({{ results.suspension.ml }} mL)
                 </li>
+
                 <li>
                   Culture medium:
                   {{ results.medium.ul }} µL
                   ({{ results.medium.ml }} mL)
                 </li>
+
                 <li>
                   Final mix volume:
                   {{ results.final_volume.ul }} µL
                   ({{ results.final_volume.ml }} mL)
                 </li>
+
                 <li>Final concentration: {{ results.final_concentration }} cells/mL</li>
               </ul>
+
 
               {% if results.low_suspension_volume %}
                 <p>
@@ -487,10 +472,46 @@
                   to pipette accurately.
                 </p>
               {% endif %}
+
+
+              <hr>
+
+              <p><strong>Experiment Note</strong></p>
+
+              <ul id="summary-experiment-note">
+                <li>
+                  Experiment title:
+                  <span id="summary-experiment-title">{{ experiment_note.experiment_title or 'Not specified' }}</span>
+                </li>
+
+                <li>
+                  Experiment date:
+                  <span id="summary-experiment-date">{{ experiment_note.experiment_date or 'Not specified' }}</span>
+                </li>
+
+                <li>
+                  Cell line:
+                  <span id="summary-cell-line">{{ experiment_note.cell_line or 'Not specified' }}</span>
+                </li>
+
+                <li>
+                  Passage number:
+                  <span id="summary-passage-number">{{ experiment_note.passage_number or 'Not specified' }}</span>
+                </li>
+
+                <li>
+                  Experiment notes:
+                  <span id="summary-experiment-notes">{{ experiment_note.experiment_notes or 'Not specified' }}</span>
+                </li>
+              </ul>
+
             </div>
+
 
             <p class="copy-status" id="copy-status" aria-live="polite"></p>
 
+
+            <!-- EXPORT BUTTONS -->
             <div class="export-actions">
 
               <form
@@ -501,10 +522,17 @@
                   <input type="hidden" name="{{ key }}" value="{{ value }}">
                 {% endfor %}
 
+                <input type="hidden" name="experiment_title" class="export-experiment-title">
+                <input type="hidden" name="experiment_date" class="export-experiment-date">
+                <input type="hidden" name="cell_line" class="export-cell-line">
+                <input type="hidden" name="passage_number" class="export-passage-number">
+                <input type="hidden" name="experiment_notes" class="export-experiment-notes">
+
                 <button class="button button-primary" type="submit">
                   Download Excel
                 </button>
               </form>
+
 
               <form
                 action="{{ url_for('export_results', file_format='csv') }}"
@@ -514,6 +542,12 @@
                   <input type="hidden" name="{{ key }}" value="{{ value }}">
                 {% endfor %}
 
+                <input type="hidden" name="experiment_title" class="export-experiment-title">
+                <input type="hidden" name="experiment_date" class="export-experiment-date">
+                <input type="hidden" name="cell_line" class="export-cell-line">
+                <input type="hidden" name="passage_number" class="export-passage-number">
+                <input type="hidden" name="experiment_notes" class="export-experiment-notes">
+
                 <button class="button button-reset" type="submit">
                   Download CSV
                 </button>
@@ -522,16 +556,16 @@
             </div>
           </section>
 
+
           <p class="result-note">
             <span aria-hidden="true">i</span>
             Verify calculated volumes before beginning your experiment.
           </p>
 
 
-
         {% else %}
 
-          <!-- Empty state before the first calculation -->
+          <!-- Empty state -->
           <div class="empty-state">
             <div class="empty-mark" aria-hidden="true">
               <span></span><span></span><span></span>
@@ -551,15 +585,103 @@
     </div>
 
 
+    <!-- 03. EXPERIMENT NOTE -->
+    <section class="panel experiment-note-panel" aria-labelledby="experiment-note-heading">
 
-    <!-- =====================================================
-         03. PLATE MAP
-         ===================================================== -->
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">03 / DOCUMENTATION</p>
+          <h2 id="experiment-note-heading">Experiment Note</h2>
+        </div>
+
+        <span class="note-save-status" id="note-save-status">
+          Auto-save enabled
+        </span>
+      </div>
+
+
+      <p class="experiment-note-help">
+        Record the details of your experiment. Your notes are saved automatically
+        in this browser.
+      </p>
+
+
+      <div class="experiment-note-grid">
+
+        <div class="field">
+          <label for="experiment_title">Experiment title</label>
+          <input
+            type="text"
+            id="experiment_title"
+            name="experiment_title"
+            placeholder="e.g. Lujo spike expression"
+            value="{{ experiment_note.experiment_title }}"
+          >
+        </div>
+
+
+        <div class="field">
+          <label for="experiment_date">Experiment date</label>
+          <input
+            type="date"
+            id="experiment_date"
+            name="experiment_date"
+            value="{{ experiment_note.experiment_date }}"
+          >
+        </div>
+
+
+        <div class="field">
+          <label for="cell_line">Cell line</label>
+          <input
+            type="text"
+            id="cell_line"
+            name="cell_line"
+            placeholder="e.g. HEK293T"
+            value="{{ experiment_note.cell_line }}"
+          >
+        </div>
+
+
+        <div class="field">
+          <label for="passage_number">Passage number</label>
+          <input
+            type="text"
+            id="passage_number"
+            name="passage_number"
+            placeholder="e.g. P12"
+            value="{{ experiment_note.passage_number }}"
+          >
+        </div>
+
+
+        <div class="field field-wide">
+          <label for="experiment_notes">Experiment notes</label>
+          <textarea
+            id="experiment_notes"
+            name="experiment_notes"
+            rows="5"
+            class="experiment-note-textarea"
+            placeholder="Record observations, treatments, deviations, or other experimental details..."
+          >{{ experiment_note.experiment_notes }}</textarea>
+        </div>
+
+      </div>
+
+
+      <p class="experiment-note-help">
+        Notes are stored locally in this browser and are not uploaded to a server.
+      </p>
+
+    </section>
+
+
+    <!-- 04. PLATE MAP -->
     <section class="panel plate-map-panel" aria-labelledby="plate-map-heading">
 
       <div class="section-heading">
         <div>
-          <p class="section-kicker">03 / EXPERIMENT DESIGN</p>
+          <p class="section-kicker">04 / EXPERIMENT DESIGN</p>
           <h2 id="plate-map-heading">Plate Map</h2>
         </div>
 
@@ -602,7 +724,7 @@
       </div>
 
 
-      <!-- Tabs for switching between plates -->
+      <!-- Plate tabs -->
       <div class="plate-tabs" id="plate-tabs" aria-label="Select plate"></div>
 
 
@@ -628,7 +750,6 @@
         </div>
 
       </div>
-
 
 
       <!-- Selected well editor -->
@@ -686,7 +807,6 @@
       </div>
 
 
-
       <!-- Plate summary and clear button -->
       <div class="plate-map-footer">
 
@@ -701,24 +821,14 @@
     </section>
 
 
-
     <!-- =====================================================
          PLATE MAP JAVASCRIPT
-         Handles:
-         - Creating plate layouts
-         - Switching between plates
-         - Assigning samples and colors
-         - Saving data in localStorage
-         - Clearing wells and plates
          ===================================================== -->
     <script>
       (() => {
 
-        // Key used to save the plate map in the browser.
         const STORAGE_KEY = "cellSeedingPlateMap_v1";
 
-
-        // Plate dimensions: number of rows and columns.
         const layouts = {
           "6":  { rows: 2, cols: 3 },
           "12": { rows: 3, cols: 4 },
@@ -728,7 +838,6 @@
         };
 
 
-        // Background colors for different experimental groups.
         const colors = {
           green: "#dceee2",
           blue: "#dceaf7",
@@ -739,7 +848,6 @@
         };
 
 
-        // Get references to HTML elements.
         const formatSelect = document.getElementById("map-plate-format");
         const countSelect = document.getElementById("map-plate-count");
         const plateTabs = document.getElementById("plate-tabs");
@@ -755,14 +863,11 @@
         const clearPlateButton = document.getElementById("clear-plate");
 
 
-        // Load previously saved plate map data.
         let data = loadData();
-
         let currentPlate = 1;
         let selectedWell = "A1";
 
 
-        // Read saved data from localStorage.
         function loadData() {
           try {
             const saved = localStorage.getItem(STORAGE_KEY);
@@ -773,7 +878,6 @@
         }
 
 
-        // Save the current plate map in localStorage.
         function saveData() {
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -784,13 +888,11 @@
         }
 
 
-        // Create a unique key for each plate.
         function getPlateKey() {
           return `${formatSelect.value}_plate_${currentPlate}`;
         }
 
 
-        // Get the saved data for the currently selected plate.
         function getCurrentPlateData() {
           const key = getPlateKey();
 
@@ -802,7 +904,6 @@
         }
 
 
-        // Get the information assigned to a specific well.
         function getWellData(well) {
           return getCurrentPlateData()[well] || {
             description: "",
@@ -811,13 +912,11 @@
         }
 
 
-        // Convert row and column numbers into well names (A1, B2, etc.).
         function createWellName(row, column) {
           return `${String.fromCharCode(65 + row)}${column + 1}`;
         }
 
 
-        // Synchronize the number of plates with the calculator.
         function updatePlateCount() {
           const calculatorCount = document.getElementById("number_plates");
 
@@ -844,7 +943,6 @@
         }
 
 
-        // Create the navigation tabs for the available plates.
         function renderTabs() {
           plateTabs.innerHTML = "";
 
@@ -873,13 +971,11 @@
         }
 
 
-        // Draw all wells in the selected plate.
         function renderGrid() {
           const layout = layouts[formatSelect.value];
           const plateData = getCurrentPlateData();
 
           plateGrid.innerHTML = "";
-
           plateGrid.style.setProperty("--plate-columns", layout.cols);
 
           for (let row = 0; row < layout.rows; row++) {
@@ -893,7 +989,6 @@
 
               button.type = "button";
               button.className = "plate-well";
-
               button.setAttribute("aria-label", `Well ${name}`);
 
               if (selectedWell === name) {
@@ -912,7 +1007,6 @@
               }
 
 
-              // Display the well name.
               const nameLabel = document.createElement("span");
 
               nameLabel.className = "well-name";
@@ -921,7 +1015,6 @@
               button.appendChild(nameLabel);
 
 
-              // Display the sample name, if one was assigned.
               if (wellData.description) {
                 const descriptionLabel = document.createElement("span");
 
@@ -932,12 +1025,9 @@
               }
 
 
-              // Select a well when it is clicked.
               button.addEventListener("click", () => {
                 selectedWell = name;
-
                 render();
-
                 descriptionInput.focus();
               });
 
@@ -946,7 +1036,6 @@
           }
 
 
-          // Count wells containing a sample description.
           const assigned = Object.values(plateData).filter(
             item => item && item.description && item.description.trim()
           ).length;
@@ -962,7 +1051,6 @@
         }
 
 
-        // Update the editor with the selected well's saved information.
         function renderEditor() {
           const wellData = getWellData(selectedWell);
 
@@ -973,7 +1061,6 @@
         }
 
 
-        // Refresh the complete plate map.
         function render() {
           renderTabs();
           renderGrid();
@@ -981,7 +1068,6 @@
         }
 
 
-        // Save changes made to the selected well.
         function updateSelectedWell() {
           const plateData = getCurrentPlateData();
 
@@ -1002,14 +1088,10 @@
         }
 
 
-        // Save automatically whenever the sample name changes.
         descriptionInput.addEventListener("input", updateSelectedWell);
-
-        // Save automatically whenever the group color changes.
         colorSelect.addEventListener("change", updateSelectedWell);
 
 
-        // Clear only the currently selected well.
         clearWellButton.addEventListener("click", () => {
           delete getCurrentPlateData()[selectedWell];
 
@@ -1020,7 +1102,6 @@
         });
 
 
-        // Clear all information from the current plate.
         clearPlateButton.addEventListener("click", () => {
 
           const confirmed = window.confirm(
@@ -1030,7 +1111,6 @@
           if (!confirmed) return;
 
           data[getPlateKey()] = {};
-
           selectedWell = "A1";
 
           saveData();
@@ -1038,7 +1118,6 @@
         });
 
 
-        // Change the plate format in the map.
         formatSelect.addEventListener("change", () => {
           selectedWell = "A1";
 
@@ -1047,30 +1126,24 @@
         });
 
 
-        // Switch between plates using the dropdown.
         countSelect.addEventListener("change", () => {
           currentPlate = Number(countSelect.value);
-
           selectedWell = "A1";
 
           render();
         });
 
 
-        // Connect the plate map format to the calculator format.
         const calculatorFormat = document.getElementById("plate_format");
-
         const calculatorCount = document.getElementById("number_plates");
 
 
         if (calculatorFormat) {
 
-          // Initialize the map with the calculator's selected format.
           formatSelect.value = calculatorFormat.value;
 
           calculatorFormat.addEventListener("change", () => {
             formatSelect.value = calculatorFormat.value;
-
             selectedWell = "A1";
 
             render();
@@ -1078,7 +1151,6 @@
         }
 
 
-        // Connect the number of plates in the calculator to the map.
         if (calculatorCount) {
 
           updatePlateCount();
@@ -1090,29 +1162,35 @@
         }
 
 
-        // Initial rendering when the page loads.
         render();
 
       })();
     </script>
 
 
+    <!-- =====================================================
+         COPY EXPERIMENT SUMMARY
+         ===================================================== -->
     <script>
-      // Copy the experiment summary to the clipboard.
       (() => {
+
         const copyButton = document.getElementById("copy-summary");
         const summaryContent = document.getElementById("summary-copy-content");
         const copyStatus = document.getElementById("copy-status");
 
         if (!copyButton || !summaryContent || !copyStatus) return;
 
+
         copyButton.addEventListener("click", async () => {
+
           const text = summaryContent.innerText.trim();
 
           try {
             await navigator.clipboard.writeText(text);
             copyStatus.textContent = "Summary copied to clipboard.";
+
           } catch (error) {
+
             const temporary = document.createElement("textarea");
 
             temporary.value = text;
@@ -1131,13 +1209,176 @@
               : "Copy was unavailable. Please select and copy manually.";
           }
         });
+
       })();
     </script>
 
 
     <!-- =====================================================
-         FOOTER
+         EXPERIMENT NOTE JAVASCRIPT
+         Handles:
+         - Automatic saving in localStorage
+         - Restoring saved notes
+         - Updating the experiment summary
+         - Including notes in Excel and CSV exports
          ===================================================== -->
+    <script>
+      (() => {
+
+        const STORAGE_KEY = "cellSeedingExperimentNote_v1";
+
+        const fieldIds = [
+          "experiment_title",
+          "experiment_date",
+          "cell_line",
+          "passage_number",
+          "experiment_notes"
+        ];
+
+        const saveStatus = document.getElementById("note-save-status");
+        const fields = {};
+
+
+        fieldIds.forEach(id => {
+          fields[id] = document.getElementById(id);
+        });
+
+
+        // Restore previously saved experiment notes.
+        function loadNotes() {
+          try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+
+            if (!saved) return;
+
+            const data = JSON.parse(saved);
+
+            fieldIds.forEach(id => {
+              if (
+                fields[id] &&
+                Object.prototype.hasOwnProperty.call(data, id)
+              ) {
+                fields[id].value = data[id];
+              }
+            });
+
+          } catch (error) {
+            console.warn("Could not load experiment notes.", error);
+          }
+        }
+
+
+        // Update the Experiment Summary.
+        function updateSummary() {
+
+          const summaryFields = {
+            experiment_title: "summary-experiment-title",
+            experiment_date: "summary-experiment-date",
+            cell_line: "summary-cell-line",
+            passage_number: "summary-passage-number",
+            experiment_notes: "summary-experiment-notes"
+          };
+
+          Object.entries(summaryFields).forEach(([fieldId, summaryId]) => {
+
+            const summaryElement = document.getElementById(summaryId);
+
+            if (!summaryElement || !fields[fieldId]) return;
+
+            summaryElement.textContent =
+              fields[fieldId].value.trim() || "Not specified";
+
+          });
+        }
+
+
+        // Copy experiment note values into the export forms.
+        function updateExportFields() {
+
+          const exportClasses = {
+            experiment_title: "export-experiment-title",
+            experiment_date: "export-experiment-date",
+            cell_line: "export-cell-line",
+            passage_number: "export-passage-number",
+            experiment_notes: "export-experiment-notes"
+          };
+
+          Object.entries(exportClasses).forEach(([fieldId, className]) => {
+
+            document.querySelectorAll("." + className).forEach(input => {
+
+              input.value = fields[fieldId]
+                ? fields[fieldId].value
+                : "";
+
+            });
+
+          });
+        }
+
+
+        // Save all experiment note fields.
+        function saveNotes() {
+
+          const data = {};
+
+          fieldIds.forEach(id => {
+            data[id] = fields[id] ? fields[id].value : "";
+          });
+
+          try {
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+
+            if (saveStatus) {
+              saveStatus.textContent = "Saved in this browser";
+            }
+
+          } catch (error) {
+
+            if (saveStatus) {
+              saveStatus.textContent = "Could not save changes";
+            }
+
+          }
+
+          updateSummary();
+          updateExportFields();
+        }
+
+
+        // Restore saved data before registering input listeners.
+        loadNotes();
+
+
+        // Save automatically whenever a field changes.
+        fieldIds.forEach(id => {
+
+          if (!fields[id]) return;
+
+          fields[id].addEventListener("input", saveNotes);
+          fields[id].addEventListener("change", saveNotes);
+
+        });
+
+
+        // Make sure export forms contain the latest note values.
+        document.querySelectorAll(".export-actions form").forEach(form => {
+
+          form.addEventListener("submit", updateExportFields);
+
+        });
+
+
+        // Initialize the summary and export fields.
+        updateSummary();
+        updateExportFields();
+
+      })();
+    </script>
+
+
+    <!-- FOOTER -->
     <footer class="page-footer">
       <span>For laboratory planning purposes</span>
       <span>Confirm calculations before use</span>

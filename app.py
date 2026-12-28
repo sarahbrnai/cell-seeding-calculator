@@ -25,6 +25,25 @@ from calculations import (
 app = Flask(__name__)
 
 
+# Fields used by the Experiment Note feature.
+EXPERIMENT_NOTE_FIELDS = {
+    "experiment_title": "Experiment title",
+    "experiment_date": "Experiment date",
+    "cell_line": "Cell line",
+    "passage_number": "Passage number",
+    "experiment_notes": "Additional notes",
+}
+
+
+def get_experiment_note(form_data):
+    """Collect optional experiment note fields."""
+
+    return {
+        key: form_data.get(key, "").strip()
+        for key in EXPERIMENT_NOTE_FIELDS
+    }
+
+
 def calculate_form_data(form_data):
     """Validate inputs and calculate the cell seeding volumes."""
 
@@ -142,14 +161,14 @@ def calculate_form_data(form_data):
     return values, errors, results
 
 
-def make_export_rows(values, results):
-    """Prepare the experiment data for CSV and Excel exports."""
+def make_export_rows(values, results, experiment_note=None):
+    """Prepare experiment data for CSV and Excel exports."""
 
     volume_unit = (
         "µL" if values["volume_unit"] == "uL" else "mL"
     )
 
-    return [
+    rows = [
         ["Section", "Parameter", "Value"],
 
         ["Inputs", "Plate format",
@@ -205,12 +224,24 @@ def make_export_rows(values, results):
          "Yes" if results["low_suspension_volume"] else "No"],
     ]
 
+    # Add the Experiment Note section to the exported file.
+    if experiment_note is not None:
+        for field, label in EXPERIMENT_NOTE_FIELDS.items():
+            rows.append([
+                "Experiment Note",
+                label,
+                experiment_note.get(field, ""),
+            ])
+
+    return rows
+
 
 @app.route("/", methods=["GET", "POST"])
 def index():
 
     if request.method == "POST":
         values, errors, results = calculate_form_data(request.form)
+        experiment_note = get_experiment_note(request.form)
 
     else:
         values = {
@@ -226,12 +257,14 @@ def index():
 
         errors = []
         results = None
+        experiment_note = get_experiment_note({})
 
     return render_template(
         "index.html",
         values=values,
         errors=errors,
         results=results,
+        experiment_note=experiment_note,
     )
 
 
@@ -244,6 +277,8 @@ def export_results(file_format):
 
     values, errors, results = calculate_form_data(request.form)
 
+    experiment_note = get_experiment_note(request.form)
+
     if errors or results is None:
         return render_template(
             "index.html",
@@ -252,9 +287,14 @@ def export_results(file_format):
                 "Could not calculate the submitted values."
             ],
             results=None,
+            experiment_note=experiment_note,
         ), 400
 
-    rows = make_export_rows(values, results)
+    rows = make_export_rows(
+        values,
+        results,
+        experiment_note,
+    )
 
     # CSV export.
     if file_format == "csv":
@@ -307,9 +347,16 @@ def export_results(file_format):
     worksheet.freeze_panes = "A2"
     worksheet.auto_filter.ref = worksheet.dimensions
 
-    worksheet.column_dimensions["A"].width = 16
+    worksheet.column_dimensions["A"].width = 20
     worksheet.column_dimensions["B"].width = 42
-    worksheet.column_dimensions["C"].width = 38
+    worksheet.column_dimensions["C"].width = 45
+
+    # Make longer experiment notes easier to read.
+    for row in worksheet.iter_rows(min_row=2):
+        row[2].alignment = Alignment(
+            vertical="top",
+            wrap_text=True,
+        )
 
     excel_bytes = BytesIO()
     workbook.save(excel_bytes)

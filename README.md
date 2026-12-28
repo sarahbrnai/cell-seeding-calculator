@@ -1,50 +1,42 @@
 # Cell Seeding Calculator
 
-A web-based application for planning cell seeding experiments. The Cell Seeding Calculator helps researchers calculate the required cell suspension and culture medium volumes based on plate format, number of wells, target cell count, and stock cell concentration.
-
-The application also includes an interactive Plate Map for organizing experimental conditions and recording sample assignments.
+A web-based laboratory tool for calculating cell seeding volumes and organizing plate layouts. Built with Python and Flask, with a clean and responsive interface.
+This project was developed as a practical laboratory tool to simplify cell seeding calculations, improve experiment organization, and reduce manual calculation errors.
 
 ## Features
 
 ### 1. Cell Seeding Calculator
 - Supports 6-, 12-, 24-, 48-, and 96-well plates.
-- Calculates the total number of wells based on the number of plates and wells per plate.
-- Calculates the required number of cells per experiment.
-- Calculates the cell suspension volume and culture medium volume.
-- Supports final volume input in µL or mL.
-- Includes an optional extra-volume percentage to compensate for pipetting losses.
-- Supports scientific notation for cell concentrations (e.g., `1e6` cells/mL).
-- Validates user inputs and displays helpful error messages.
-- Displays a warning when the calculated cell suspension volume is below 1 µL.
+- Calculates the required number of cells and cell suspension volume.
+- Accounts for the number of plates, wells per plate, target cells per well, and extra volume.
+- Supports volume input in µL and mL.
+- Supports scientific notation (e.g. `1e6`).
+- Includes input validation and helpful error messages.
+- Warns when the calculated cell suspension volume is below 1 µL.
 
-### 2. Experiment Summary
-After performing a calculation, the application generates an experiment summary containing the input parameters and calculated results.
-
-- Displays plate format, number of plates, and total wells.
-- Summarizes cell requirements and preparation volumes.
-- Includes the final cell concentration.
-- Provides a **Copy Summary** button to copy the experiment details to the clipboard.
-
-### 3. Export Results
-Calculation results can be exported for documentation and further analysis.
-
-- **CSV export:** Download the experiment summary as a CSV file.
-- **Excel export:** Download a formatted `.xlsx` spreadsheet.
-- Exported files include the experiment parameters and calculated results.
-
-### 4. Interactive Plate Map
-The Plate Map allows users to organize samples and experimental conditions across multiple plates.
-
-- Supports 6-, 12-, 24-, 48-, and 96-well plate layouts.
+### 2. Interactive Plate Map
+- Displays a visual layout of the selected plate format.
 - Supports multiple plates.
-- Click individual wells to assign sample or treatment names.
-- Assign colors to experimental groups, such as controls and treatments.
-- Edit or clear individual wells.
-- Clear all assignments from the selected plate.
-- Automatically synchronizes plate format and plate count with the calculator.
-- Automatically saves plate assignments in the browser using `localStorage`.
+- Allows users to assign sample names, treatments, and colors to individual wells.
+- Allows users to clear individual wells or entire plates.
+- Automatically saves the plate layout in the browser using local storage.
+- Synchronizes the plate format and number of plates with the calculator.
 
-**Note:** Plate Map assignments are saved locally in the browser and are separate from the exported calculation summary.
+### 3. Experiment Note
+Record important experiment information:
+- Experiment title
+- Experiment date
+- Cell line
+- Passage number
+- Additional experiment notes
+
+Experiment notes are automatically saved in the browser and included in the experiment summary and exported files.
+
+### 4. Experiment Summary and Export
+- Generates an experiment summary containing calculation results and experiment information.
+- Allows users to copy the summary.
+- Exports experiment data to CSV.
+- Exports experiment data to Excel.
 
 ## Project Structure
 
@@ -54,6 +46,7 @@ Cell-Seeding-Calculator/
 ├── app.py
 ├── calculations.py
 ├── requirements.txt
+├── README.md
 │
 ├── templates/
 │   └── index.html
@@ -61,10 +54,7 @@ Cell-Seeding-Calculator/
 ├── static/
 │   └── style.css
 │
-├── tests/
-│   └── ...
-│
-└── README.md
+└── tests/
 ```
 
 ## Installation
@@ -72,7 +62,7 @@ Cell-Seeding-Calculator/
 ### 1. Clone the repository
 
 ```bash
-git clone <your-repository-url>
+git clone YOUR_REPOSITORY_URL
 cd Cell-Seeding-Calculator
 ```
 
@@ -84,13 +74,13 @@ python3 -m venv .venv
 
 ### 3. Activate the virtual environment
 
-**macOS / Linux:**
+macOS / Linux:
 
 ```bash
 source .venv/bin/activate
 ```
 
-**Windows:**
+Windows:
 
 ```bash
 .venv\Scripts\activate
@@ -99,12 +89,12 @@ source .venv/bin/activate
 ### 4. Install dependencies
 
 ```bash
-python -m pip install -r requirements.txt
+pip install -r requirements.txt
 ```
 
-## Running the Application
+## Run the Application
 
-Start the Flask development server:
+Start the Flask application:
 
 ```bash
 python app.py
@@ -116,14 +106,28 @@ Open your browser and navigate to:
 http://127.0.0.1:5001
 ```
 
-To stop the server, press `Control + C` in the terminal.
+## Running Tests
 
-## Technologies Used
+Run the unit tests with:
 
-- **Python** – Calculation logic and application backend.
-- **Flask** – Web application framework.
-- **HTML** – Application structure and interface.
-- **CSS** – Styling and responsive layout.
-- **JavaScript** – Interactive Plate Map, automatic saving, and clipboard functionality.
-- **openpyxl** – Excel file generation.
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Technologies
+
+- Python
+- Flask
+- HTML5
+- CSS3
+- JavaScript
+- Browser Local Storage
+- CSV and Excel export
+
+## Data Storage
+
+Experiment notes and Plate Map assignments are saved locally in the browser using `localStorage`.
+
+This means the saved browser data is not automatically synchronized between different browsers or computers.
+
 

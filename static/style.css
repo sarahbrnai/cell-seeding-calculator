@@ -1109,3 +1109,106 @@ label span {
         width: 100%;
     }
 }
+
+
+/* =========================================================
+   EXPERIMENT NOTE
+   ========================================================= */
+
+.experiment-note-panel {
+  margin-top: 18px;
+}
+
+.note-save-status {
+  color: var(--green);
+  font: 10px 'DM Mono', monospace;
+  white-space: nowrap;
+}
+
+.experiment-note-help {
+  margin: 16px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.experiment-note-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 14px;
+}
+
+.experiment-note-grid input,
+.experiment-note-grid textarea {
+  width: 100%;
+  border: 1px solid #d5dfd8;
+  border-radius: 5px;
+  color: var(--ink);
+  background: #fff;
+  font: 13px 'DM Sans', sans-serif;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+
+.experiment-note-grid input {
+  height: 45px;
+  padding: 0 12px;
+}
+
+.experiment-note-grid textarea {
+  display: block;
+  min-height: 125px;
+  padding: 12px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.experiment-note-grid input:focus,
+.experiment-note-grid textarea:focus {
+  border-color: #5b9b7b;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(69, 137, 101, .12);
+}
+
+.experiment-note-grid input::placeholder,
+.experiment-note-grid textarea::placeholder {
+  color: #a6b0aa;
+}
+
+.experiment-note-panel .field-wide {
+  grid-column: 1 / -1;
+}
+
+.note-save-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.note-save-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #5b9b70;
+}
+
+/* Experiment Note mobile layout */
+
+@media (max-width: 600px) {
+  .experiment-note-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .experiment-note-panel .field-wide {
+    grid-column: auto;
+  }
+
+  .note-save-status {
+    font-size: 9px;
+  }
+
+  .experiment-note-grid textarea {
+    min-height: 110px;
+  }
+}
