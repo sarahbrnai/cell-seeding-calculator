@@ -425,10 +425,108 @@
           </dl>
 
 
+
+          <!-- Experiment summary and export options -->
+          <section class="experiment-summary" aria-labelledby="summary-heading">
+
+            <div class="summary-heading-row">
+              <div>
+                <p class="section-kicker">EXPERIMENT RECORD</p>
+                <h3 id="summary-heading">Experiment Summary</h3>
+              </div>
+
+              <button
+                class="button button-reset"
+                type="button"
+                id="copy-summary"
+              >
+                Copy Summary
+              </button>
+            </div>
+
+            <div id="summary-copy-content" class="summary-copy-content">
+              <p><strong>Cell Seeding Experiment</strong></p>
+
+              <ul>
+                <li>Plate format: {{ results.plate_format }}-well</li>
+                <li>Number of plates: {{ results.number_plates }}</li>
+                <li>Wells per plate: {{ results.wells_per_plate }}</li>
+                <li>Total wells: {{ results.total_wells }}</li>
+                <li>Target cells per well: {{ values.target_cells }}</li>
+                <li>
+                  Final volume per well:
+                  {{ values.final_volume }}
+                  {{ 'µL' if values.volume_unit == 'uL' else 'mL' }}
+                </li>
+                <li>Stock concentration: {{ values.stock_concentration }} cells/mL</li>
+                <li>Extra volume: {{ results.extra_volume }}%</li>
+                <li>Cells required: {{ results.total_cells }} cells</li>
+                <li>Cells to prepare: {{ results.prepared_cells }} cells</li>
+                <li>
+                  Cell suspension:
+                  {{ results.suspension.ul }} µL
+                  ({{ results.suspension.ml }} mL)
+                </li>
+                <li>
+                  Culture medium:
+                  {{ results.medium.ul }} µL
+                  ({{ results.medium.ml }} mL)
+                </li>
+                <li>
+                  Final mix volume:
+                  {{ results.final_volume.ul }} µL
+                  ({{ results.final_volume.ml }} mL)
+                </li>
+                <li>Final concentration: {{ results.final_concentration }} cells/mL</li>
+              </ul>
+
+              {% if results.low_suspension_volume %}
+                <p>
+                  <strong>Warning:</strong>
+                  Cell suspension volume is below 1 µL and may be difficult
+                  to pipette accurately.
+                </p>
+              {% endif %}
+            </div>
+
+            <p class="copy-status" id="copy-status" aria-live="polite"></p>
+
+            <div class="export-actions">
+
+              <form
+                action="{{ url_for('export_results', file_format='xlsx') }}"
+                method="post"
+              >
+                {% for key, value in values.items() %}
+                  <input type="hidden" name="{{ key }}" value="{{ value }}">
+                {% endfor %}
+
+                <button class="button button-primary" type="submit">
+                  Download Excel
+                </button>
+              </form>
+
+              <form
+                action="{{ url_for('export_results', file_format='csv') }}"
+                method="post"
+              >
+                {% for key, value in values.items() %}
+                  <input type="hidden" name="{{ key }}" value="{{ value }}">
+                {% endfor %}
+
+                <button class="button button-reset" type="submit">
+                  Download CSV
+                </button>
+              </form>
+
+            </div>
+          </section>
+
           <p class="result-note">
             <span aria-hidden="true">i</span>
             Verify calculated volumes before beginning your experiment.
           </p>
+
 
 
         {% else %}
@@ -998,6 +1096,43 @@
       })();
     </script>
 
+
+    <script>
+      // Copy the experiment summary to the clipboard.
+      (() => {
+        const copyButton = document.getElementById("copy-summary");
+        const summaryContent = document.getElementById("summary-copy-content");
+        const copyStatus = document.getElementById("copy-status");
+
+        if (!copyButton || !summaryContent || !copyStatus) return;
+
+        copyButton.addEventListener("click", async () => {
+          const text = summaryContent.innerText.trim();
+
+          try {
+            await navigator.clipboard.writeText(text);
+            copyStatus.textContent = "Summary copied to clipboard.";
+          } catch (error) {
+            const temporary = document.createElement("textarea");
+
+            temporary.value = text;
+            temporary.setAttribute("readonly", "");
+            temporary.style.position = "absolute";
+            temporary.style.left = "-9999px";
+
+            document.body.appendChild(temporary);
+            temporary.select();
+
+            const copied = document.execCommand("copy");
+            temporary.remove();
+
+            copyStatus.textContent = copied
+              ? "Summary copied to clipboard."
+              : "Copy was unavailable. Please select and copy manually.";
+          }
+        });
+      })();
+    </script>
 
 
     <!-- =====================================================

@@ -1,6 +1,16 @@
-from decimal import DecimalException
 
-from flask import Flask, redirect, render_template, request, url_for
+import csv
+from decimal import DecimalException
+from io import BytesIO, StringIO
+
+from flask import (
+    Flask,
+    redirect,
+    render_template,
+    request,
+    send_file,
+    url_for,
+)
 
 from calculations import (
     PLATE_FORMATS,
@@ -15,8 +25,8 @@ from calculations import (
 app = Flask(__name__)
 
 
-@app.route("/", methods=["GET", "POST"])
-def index():
+def calculate_form_data(form_data):
+    """Validate inputs and calculate the cell seeding volumes."""
 
     values = {
         "plate_format": "24",
@@ -29,112 +39,290 @@ def index():
         "extra_volume": "10",
     }
 
+    values.update({
+        key: form_data.get(key, values[key])
+        for key in values
+    })
+
     errors = []
     results = None
 
+    # Validate plate format.
+    plate_format = values["plate_format"]
+
+    if plate_format not in PLATE_FORMATS:
+        errors.append("Please select a valid plate format.")
+        plate_capacity = None
+    else:
+        plate_capacity = PLATE_FORMATS[plate_format]
+
+    # Validate plate and well numbers.
+    number_plates = parse_positive_integer(
+        values["number_plates"],
+        "Number of plates",
+        errors,
+    )
+
+    wells_per_plate = parse_positive_integer(
+        values["wells_per_plate"],
+        "Number of wells per plate",
+        errors,
+    )
+
+    if (
+        plate_capacity is not None
+        and wells_per_plate is not None
+        and wells_per_plate > plate_capacity
+    ):
+        errors.append(
+            f"A {plate_format}-well plate can contain at most "
+            f"{plate_capacity} wells."
+        )
+
+    # Validate experimental parameters.
+    target_cells = parse_positive_decimal(
+        values["target_cells"],
+        "Target cells per well",
+        errors,
+    )
+
+    final_volume = parse_positive_decimal(
+        values["final_volume"],
+        "Final volume per well",
+        errors,
+    )
+
+    stock_concentration = parse_positive_decimal(
+        values["stock_concentration"],
+        "Stock cell concentration",
+        errors,
+    )
+
+    if values["volume_unit"] not in {"uL", "mL"}:
+        errors.append(
+            "Choose a supported final volume unit (µL or mL)."
+        )
+
+    extra_volume = parse_nonnegative_decimal(
+        values["extra_volume"],
+        "Extra volume percentage",
+        errors,
+    )
+
+    # Calculate only when all inputs are valid.
+    if not errors:
+        try:
+            calculation_results = calculate_seeding(
+                number_plates=number_plates,
+                wells_per_plate=wells_per_plate,
+                target_cells=target_cells,
+                final_volume=final_volume,
+                volume_unit=values["volume_unit"],
+                stock_concentration=stock_concentration,
+                extra_volume=extra_volume,
+            )
+
+            results = {
+                "plate_format": plate_format,
+                "number_plates": number_plates,
+                "wells_per_plate": wells_per_plate,
+                "extra_volume": format_number(extra_volume),
+                **calculation_results,
+            }
+
+        except ValueError as error:
+            errors.append(str(error))
+
+        except (DecimalException, OverflowError):
+            errors.append(
+                "These values are outside the calculator's "
+                "numeric range. Please enter smaller, realistic values."
+            )
+
+    return values, errors, results
+
+
+def make_export_rows(values, results):
+    """Prepare the experiment data for CSV and Excel exports."""
+
+    volume_unit = (
+        "µL" if values["volume_unit"] == "uL" else "mL"
+    )
+
+    return [
+        ["Section", "Parameter", "Value"],
+
+        ["Inputs", "Plate format",
+         f'{results["plate_format"]}-well'],
+
+        ["Inputs", "Number of plates",
+         results["number_plates"]],
+
+        ["Inputs", "Wells per plate",
+         results["wells_per_plate"]],
+
+        ["Inputs", "Total wells",
+         results["total_wells"]],
+
+        ["Inputs", "Target cells per well",
+         values["target_cells"]],
+
+        ["Inputs", "Final volume per well",
+         f'{values["final_volume"]} {volume_unit}'],
+
+        ["Inputs", "Stock cell concentration",
+         f'{values["stock_concentration"]} cells/mL'],
+
+        ["Inputs", "Extra volume",
+         f'{results["extra_volume"]}%'],
+
+        ["Results", "Cells required (without extra)",
+         f'{results["total_cells"]} cells'],
+
+        ["Results", "Cells to prepare (including extra)",
+         f'{results["prepared_cells"]} cells'],
+
+        ["Results", "Cell suspension volume",
+         f'{results["suspension"]["ul"]} µL / '
+         f'{results["suspension"]["ml"]} mL'],
+
+        ["Results", "Culture medium volume",
+         f'{results["medium"]["ul"]} µL / '
+         f'{results["medium"]["ml"]} mL'],
+
+        ["Results", "Nominal total volume",
+         f'{results["nominal_volume"]["ul"]} µL / '
+         f'{results["nominal_volume"]["ml"]} mL'],
+
+        ["Results", "Final mix volume",
+         f'{results["final_volume"]["ul"]} µL / '
+         f'{results["final_volume"]["ml"]} mL'],
+
+        ["Results", "Final cell concentration",
+         f'{results["final_concentration"]} cells/mL'],
+
+        ["Warnings", "Suspension volume below 1 µL",
+         "Yes" if results["low_suspension_volume"] else "No"],
+    ]
+
+
+@app.route("/", methods=["GET", "POST"])
+def index():
+
     if request.method == "POST":
+        values, errors, results = calculate_form_data(request.form)
 
-        values.update({
-            key: request.form.get(key, "")
-            for key in values
-        })
+    else:
+        values = {
+            "plate_format": "24",
+            "number_plates": "1",
+            "wells_per_plate": "24",
+            "target_cells": "",
+            "final_volume": "",
+            "volume_unit": "uL",
+            "stock_concentration": "",
+            "extra_volume": "10",
+        }
 
-        # Validate plate format.
-        plate_format = values["plate_format"]
-
-        if plate_format not in PLATE_FORMATS:
-            errors.append("Please select a valid plate format.")
-            plate_capacity = None
-        else:
-            plate_capacity = PLATE_FORMATS[plate_format]
-
-        number_plates = parse_positive_integer(
-            values["number_plates"],
-            "Number of plates",
-            errors,
-        )
-
-        wells_per_plate = parse_positive_integer(
-            values["wells_per_plate"],
-            "Number of wells per plate",
-            errors,
-        )
-
-        if (
-            plate_capacity is not None
-            and wells_per_plate is not None
-            and wells_per_plate > plate_capacity
-        ):
-            errors.append(
-                f"A {plate_format}-well plate can contain at most "
-                f"{plate_capacity} wells."
-            )
-
-        # Validate experimental parameters.
-        target_cells = parse_positive_decimal(
-            values["target_cells"],
-            "Target cells per well",
-            errors,
-        )
-
-        final_volume = parse_positive_decimal(
-            values["final_volume"],
-            "Final volume per well",
-            errors,
-        )
-
-        stock_concentration = parse_positive_decimal(
-            values["stock_concentration"],
-            "Stock cell concentration",
-            errors,
-        )
-
-        if values["volume_unit"] not in {"uL", "mL"}:
-            errors.append(
-                "Choose a supported final volume unit (µL or mL)."
-            )
-
-        extra_volume = parse_nonnegative_decimal(
-            values["extra_volume"],
-            "Extra volume percentage",
-            errors,
-        )
-
-        # Perform calculations only if all inputs are valid.
-        if not errors:
-            try:
-                calculation_results = calculate_seeding(
-                    number_plates=number_plates,
-                    wells_per_plate=wells_per_plate,
-                    target_cells=target_cells,
-                    final_volume=final_volume,
-                    volume_unit=values["volume_unit"],
-                    stock_concentration=stock_concentration,
-                    extra_volume=extra_volume,
-                )
-
-                results = {
-                    "plate_format": plate_format,
-                    "number_plates": number_plates,
-                    "wells_per_plate": wells_per_plate,
-                    "extra_volume": format_number(extra_volume),
-                    **calculation_results,
-                }
-
-            except ValueError as error:
-                errors.append(str(error))
-
-            except (DecimalException, OverflowError):
-                errors.append(
-                    "These values are outside the calculator's "
-                    "numeric range. Please enter smaller, realistic values."
-                )
+        errors = []
+        results = None
 
     return render_template(
         "index.html",
         values=values,
         errors=errors,
         results=results,
+    )
+
+
+@app.route("/export/<file_format>", methods=["POST"])
+def export_results(file_format):
+    """Export calculated experiment results as CSV or Excel."""
+
+    if file_format not in {"csv", "xlsx"}:
+        return "Unsupported export format.", 404
+
+    values, errors, results = calculate_form_data(request.form)
+
+    if errors or results is None:
+        return render_template(
+            "index.html",
+            values=values,
+            errors=errors or [
+                "Could not calculate the submitted values."
+            ],
+            results=None,
+        ), 400
+
+    rows = make_export_rows(values, results)
+
+    # CSV export.
+    if file_format == "csv":
+
+        output = StringIO()
+        writer = csv.writer(output)
+        writer.writerows(rows)
+
+        csv_bytes = BytesIO(
+            output.getvalue().encode("utf-8-sig")
+        )
+
+        csv_bytes.seek(0)
+
+        return send_file(
+            csv_bytes,
+            mimetype="text/csv; charset=utf-8",
+            as_attachment=True,
+            download_name="cell_seeding_summary.csv",
+        )
+
+    # Excel export.
+    try:
+        from openpyxl import Workbook
+        from openpyxl.styles import Font, PatternFill, Alignment
+
+    except ImportError:
+        return (
+            "Excel export requires openpyxl. "
+            "Install it using: python -m pip install openpyxl",
+            500,
+        )
+
+    workbook = Workbook()
+    worksheet = workbook.active
+    worksheet.title = "Seeding Summary"
+
+    for row in rows:
+        worksheet.append(row)
+
+    # Format the header row.
+    for cell in worksheet[1]:
+        cell.font = Font(bold=True, color="FFFFFF")
+        cell.fill = PatternFill(
+            "solid",
+            fgColor="315B4B",
+        )
+        cell.alignment = Alignment(vertical="center")
+
+    worksheet.freeze_panes = "A2"
+    worksheet.auto_filter.ref = worksheet.dimensions
+
+    worksheet.column_dimensions["A"].width = 16
+    worksheet.column_dimensions["B"].width = 42
+    worksheet.column_dimensions["C"].width = 38
+
+    excel_bytes = BytesIO()
+    workbook.save(excel_bytes)
+    excel_bytes.seek(0)
+
+    return send_file(
+        excel_bytes,
+        mimetype=(
+            "application/vnd.openxmlformats-officedocument."
+            "spreadsheetml.sheet"
+        ),
+        as_attachment=True,
+        download_name="cell_seeding_summary.xlsx",
     )
 
 
