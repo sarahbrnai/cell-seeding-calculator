@@ -1,3 +1,4 @@
+
 from decimal import Decimal, DecimalException, localcontext
 
 
@@ -116,19 +117,14 @@ def calculate_seeding(
 
         total_wells = number_plates * wells_per_plate
 
-        # Convert the final volume per well to mL.
         final_volume_per_well_ml = final_volume
 
         if volume_unit == "uL":
             final_volume_per_well_ml /= Decimal("1000")
 
         total_cells = target_cells * total_wells
+        total_volume_ml = final_volume_per_well_ml * total_wells
 
-        total_volume_ml = (
-            final_volume_per_well_ml * total_wells
-        )
-
-        # Apply extra volume to compensate for pipetting losses.
         extra_factor = (
             Decimal("1") + extra_volume / Decimal("100")
         )
@@ -136,7 +132,6 @@ def calculate_seeding(
         prepared_cells = total_cells * extra_factor
         prepared_volume_ml = total_volume_ml * extra_factor
 
-        # Calculate cell suspension and medium volumes.
         suspension_volume_ml = (
             prepared_cells / stock_concentration
         )
@@ -154,7 +149,6 @@ def calculate_seeding(
 
         final_concentration = total_cells / total_volume_ml
 
-        # Less than 1 µL may be difficult to pipette accurately.
         low_suspension_volume = (
             suspension_volume_ml < Decimal("0.001")
         )
@@ -169,4 +163,120 @@ def calculate_seeding(
             "final_volume": volume_display(prepared_volume_ml),
             "final_concentration": format_number(final_concentration),
             "low_suspension_volume": low_suspension_volume,
+        }
+
+
+def calculate_serial_dilution(
+    initial_concentration,
+    dilution_factor,
+    number_of_steps,
+    final_volume,
+    volume_unit="uL",
+    extra_volume=Decimal("0"),
+):
+    """
+    Calculate a serial dilution series.
+
+    Each tube receives a transfer from the previous tube.
+    Diluent is added first, followed by the transferred sample.
+
+    initial_concentration:
+        Starting concentration, in any consistent concentration unit.
+
+    dilution_factor:
+        For example, 5 means a 5-fold dilution at each step.
+
+    number_of_steps:
+        Number of dilution tubes, excluding the original stock.
+
+    final_volume:
+        Desired final volume remaining in each tube, excluding extra volume.
+
+    extra_volume:
+        Additional percentage prepared in each tube to compensate
+        for pipetting losses.
+    """
+
+    if volume_unit not in {"uL", "mL"}:
+        raise ValueError("Unsupported volume unit.")
+
+    if initial_concentration <= 0:
+        raise ValueError("Initial concentration must be greater than zero.")
+
+    if dilution_factor <= 1:
+        raise ValueError("Dilution factor must be greater than 1.")
+
+    if number_of_steps < 1:
+        raise ValueError("At least one dilution step is required.")
+
+    if final_volume <= 0:
+        raise ValueError("Final volume must be greater than zero.")
+
+    if extra_volume < 0:
+        raise ValueError("Extra volume cannot be negative.")
+
+    with localcontext() as context:
+        context.prec = 50
+
+        # Convert all volumes internally to microliters.
+        final_volume_ul = final_volume
+
+        if volume_unit == "mL":
+            final_volume_ul *= Decimal("1000")
+
+        # Prepare extra volume for pipetting losses.
+        extra_factor = (
+            Decimal("1") + extra_volume / Decimal("100")
+        )
+
+        prepared_volume_ul = final_volume_ul * extra_factor
+
+        # For a dilution factor of 5:
+        # 1 part sample + 4 parts diluent.
+        transfer_volume_ul = (
+            prepared_volume_ul / dilution_factor
+        )
+
+        diluent_volume_ul = (
+            prepared_volume_ul - transfer_volume_ul
+        )
+
+        rows = []
+
+        current_concentration = initial_concentration
+
+        rows.append({
+            "step": "Stock",
+            "concentration": format_number(initial_concentration),
+            "transfer_volume": "-",
+            "diluent_volume": "-",
+            "final_volume": "-",
+            "is_stock": True,
+        })
+
+        for step in range(1, number_of_steps + 1):
+
+            current_concentration = (
+                current_concentration / dilution_factor
+            )
+
+            rows.append({
+                "step": step,
+                "concentration": format_number(current_concentration),
+                "transfer_volume": format_number(transfer_volume_ul),
+                "diluent_volume": format_number(diluent_volume_ul),
+                "final_volume": format_number(final_volume_ul),
+                "is_stock": False,
+            })
+
+        return {
+            "rows": rows,
+            "initial_concentration": format_number(initial_concentration),
+            "dilution_factor": format_number(dilution_factor),
+            "number_of_steps": number_of_steps,
+            "final_volume": format_number(final_volume_ul),
+            "prepared_volume": format_number(prepared_volume_ul),
+            "transfer_volume": format_number(transfer_volume_ul),
+            "diluent_volume": format_number(diluent_volume_ul),
+            "extra_volume": format_number(extra_volume),
         }

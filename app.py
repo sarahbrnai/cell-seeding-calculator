@@ -15,6 +15,7 @@ from flask import (
 from calculations import (
     PLATE_FORMATS,
     calculate_seeding,
+    calculate_serial_dilution,
     format_number,
     parse_nonnegative_decimal,
     parse_positive_decimal,
@@ -45,6 +46,22 @@ EXPERIMENT_NOTE_FIELDS = {
 }
 
 
+# Supported concentration units.
+CONCENTRATION_UNITS = [
+    "µg/mL",
+    "ng/mL",
+    "mg/mL",
+    "µg/µL",
+    "ng/µL",
+    "M",
+    "mM",
+    "µM",
+    "nM",
+    "pM",
+    "cells/mL",
+]
+
+
 def get_experiment_note(form_data):
     """Collect optional experiment note fields."""
 
@@ -55,7 +72,7 @@ def get_experiment_note(form_data):
 
 
 def get_default_values():
-    """Return the default calculator input values."""
+    """Return the default cell seeding calculator input values."""
 
     return {
         "plate_format": "24",
@@ -68,6 +85,20 @@ def get_default_values():
         "volume_unit": "uL",
         "stock_concentration": "",
         "extra_volume": "10",
+    }
+
+
+def get_default_serial_values():
+    """Return the default serial dilution calculator input values."""
+
+    return {
+        "initial_concentration": "40",
+        "concentration_unit": "µg/mL",
+        "dilution_factor": "5",
+        "number_of_steps": "6",
+        "final_volume": "200",
+        "volume_unit": "uL",
+        "extra_volume": "0",
     }
 
 
@@ -222,6 +253,94 @@ def calculate_form_data(form_data):
     return values, errors, results
 
 
+def calculate_serial_form_data(form_data):
+    """Validate serial dilution inputs and calculate the dilution series."""
+
+    values = get_default_serial_values()
+
+    values.update({
+        key: form_data.get(key, values[key])
+        for key in values
+    })
+
+    errors = []
+    results = None
+
+    # Starting concentration.
+    initial_concentration = parse_positive_decimal(
+        values["initial_concentration"],
+        "Initial concentration",
+        errors,
+    )
+
+    # Dilution factor.
+    dilution_factor = parse_positive_decimal(
+        values["dilution_factor"],
+        "Dilution factor",
+        errors,
+    )
+
+    if dilution_factor is not None and dilution_factor <= 1:
+        errors.append("Dilution factor must be greater than 1.")
+
+    # Number of dilution steps.
+    number_of_steps = parse_positive_integer(
+        values["number_of_steps"],
+        "Number of dilution steps",
+        errors,
+    )
+
+    # Final volume in each tube.
+    final_volume = parse_positive_decimal(
+        values["final_volume"],
+        "Final volume",
+        errors,
+    )
+
+    # Extra volume.
+    extra_volume = parse_nonnegative_decimal(
+        values["extra_volume"],
+        "Extra volume percentage",
+        errors,
+    )
+
+    # Validate volume unit.
+    if values["volume_unit"] not in {"uL", "mL"}:
+        errors.append("Choose µL or mL as the volume unit.")
+
+    # Validate concentration unit.
+    if values["concentration_unit"] not in CONCENTRATION_UNITS:
+        errors.append("Choose a supported concentration unit.")
+
+    if not errors:
+        try:
+            calculation_results = calculate_serial_dilution(
+                initial_concentration=initial_concentration,
+                dilution_factor=dilution_factor,
+                number_of_steps=number_of_steps,
+                final_volume=final_volume,
+                volume_unit=values["volume_unit"],
+                extra_volume=extra_volume,
+            )
+
+            results = {
+                **calculation_results,
+                "concentration_unit": values["concentration_unit"],
+                "volume_unit": values["volume_unit"],
+            }
+
+        except ValueError as error:
+            errors.append(str(error))
+
+        except (DecimalException, OverflowError):
+            errors.append(
+                "These values are outside the calculator's "
+                "numeric range. Please enter smaller, realistic values."
+            )
+
+    return values, errors, results
+
+
 def make_export_rows(values, results, experiment_note=None):
     """Prepare experiment data for CSV and Excel exports."""
 
@@ -306,6 +425,35 @@ def make_export_rows(values, results, experiment_note=None):
     return rows
 
 
+def render_main_page(
+    values=None,
+    errors=None,
+    results=None,
+    experiment_note=None,
+    serial_values=None,
+    serial_errors=None,
+    serial_results=None,
+    active_tab="calculator",
+):
+    """Render the main application with all calculator contexts."""
+
+    return render_template(
+        "index.html",
+        values=values or get_default_values(),
+        errors=errors or [],
+        results=results,
+        experiment_note=(
+            experiment_note
+            if experiment_note is not None
+            else get_experiment_note({})
+        ),
+        serial_values=serial_values or get_default_serial_values(),
+        serial_errors=serial_errors or [],
+        serial_results=serial_results,
+        active_tab=active_tab,
+    )
+
+
 @app.route("/", methods=["GET", "POST"])
 def index():
 
@@ -319,18 +467,40 @@ def index():
         results = None
         experiment_note = get_experiment_note({})
 
-    return render_template(
-        "index.html",
+    return render_main_page(
         values=values,
         errors=errors,
         results=results,
         experiment_note=experiment_note,
+        active_tab="calculator",
+    )
+
+
+@app.route("/serial-dilution", methods=["POST"])
+def serial_dilution():
+    """Calculate a serial dilution series."""
+
+    serial_values, serial_errors, serial_results = (
+        calculate_serial_form_data(request.form)
+    )
+
+    experiment_note = get_experiment_note(request.form)
+
+    return render_main_page(
+        values=get_default_values(),
+        errors=[],
+        results=None,
+        experiment_note=experiment_note,
+        serial_values=serial_values,
+        serial_errors=serial_errors,
+        serial_results=serial_results,
+        active_tab="serial-dilution",
     )
 
 
 @app.route("/export/<file_format>", methods=["POST"])
 def export_results(file_format):
-    """Export calculated experiment results as CSV or Excel."""
+    """Export calculated cell seeding results as CSV or Excel."""
 
     if file_format not in {"csv", "xlsx"}:
         return "Unsupported export format.", 404
@@ -340,14 +510,14 @@ def export_results(file_format):
     experiment_note = get_experiment_note(request.form)
 
     if errors or results is None:
-        return render_template(
-            "index.html",
+        return render_main_page(
             values=values,
             errors=errors or [
                 "Could not calculate the submitted values."
             ],
             results=None,
             experiment_note=experiment_note,
+            active_tab="calculator",
         ), 400
 
     rows = make_export_rows(

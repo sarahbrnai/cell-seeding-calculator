@@ -1807,3 +1807,145 @@ label span {
     font-size: 19px;
   }
 }
+
+
+/* =========================================
+   SCIENTIFIC LAB BACKGROUND
+   ========================================= */
+
+body {
+    background-color: #edf5f5;
+
+    background-image:
+        radial-gradient(
+            circle at 12% 15%,
+            rgba(104, 190, 180, 0.16),
+            transparent 27%
+        ),
+        radial-gradient(
+            circle at 88% 25%,
+            rgba(105, 169, 210, 0.15),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 75% 85%,
+            rgba(150, 177, 220, 0.13),
+            transparent 28%
+        ),
+        linear-gradient(
+            135deg,
+            #f5faf9 0%,
+            #edf5f5 50%,
+            #f1f6fa 100%
+        );
+
+    background-attachment: fixed;
+    position: relative;
+    isolation: isolate;
+}
+
+/* Subtle scientific emoji decorations */
+
+body::before,
+body::after {
+    position: fixed;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.13;
+    font-size: 105px;
+    line-height: 1;
+}
+
+body::before {
+    content: "🧬";
+    top: 17%;
+    right: 3%;
+    transform: rotate(18deg);
+}
+
+body::after {
+    content: "🧫";
+    bottom: 8%;
+    left: 3%;
+    transform: rotate(-12deg);
+}
+
+/* Keep the main content clear and readable */
+
+.panel,
+.dashboard-card,
+.stat-card {
+    background-color: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(5px);
+}
+
+
+/* =========================================
+   SCIENTIFIC LAB BACKGROUND
+   ========================================= */
+
+body {
+    background-color: #edf5f5;
+
+    background-image:
+        radial-gradient(
+            circle at 12% 15%,
+            rgba(104, 190, 180, 0.16),
+            transparent 27%
+        ),
+        radial-gradient(
+            circle at 88% 25%,
+            rgba(105, 169, 210, 0.15),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 75% 85%,
+            rgba(150, 177, 220, 0.13),
+            transparent 28%
+        ),
+        linear-gradient(
+            135deg,
+            #f5faf9 0%,
+            #edf5f5 50%,
+            #f1f6fa 100%
+        );
+
+    background-attachment: fixed;
+    position: relative;
+    isolation: isolate;
+}
+
+/* Subtle scientific emoji decorations */
+
+body::before,
+body::after {
+    position: fixed;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.13;
+    font-size: 105px;
+    line-height: 1;
+}
+
+body::before {
+    content: "🧬";
+    top: 17%;
+    right: 3%;
+    transform: rotate(18deg);
+}
+
+body::after {
+    content: "🧫";
+    bottom: 8%;
+    left: 3%;
+    transform: rotate(-12deg);
+}
+
+/* Keep the main content clear and readable */
+
+.panel,
+.dashboard-card,
+.stat-card {
+    background-color: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(5px);
+}
