@@ -197,6 +197,17 @@
       <span class="tab-icon">✎</span>
       <span>Experiment Note</span>
     </button>
+    <button
+  type="button"
+  class="main-tab"
+  id="tab-button-lab-calendar"
+  data-tab="lab-calendar-tab"
+  role="tab"
+  aria-controls="lab-calendar-tab"
+  aria-selected="false">
+  <span class="tab-icon">▦</span>
+  <span>Lab Calendar</span>
+</button>
 
   </nav>
 
@@ -876,6 +887,534 @@
 
     </section>
   </section>
+
+
+  <!-- =====================================================
+       TAB 4: LAB CALENDAR
+       ===================================================== -->
+  <section
+    class="tab-panel"
+    id="lab-calendar-tab"
+    role="tabpanel"
+    aria-labelledby="tab-button-lab-calendar"
+    hidden>
+
+    <section class="panel lab-calendar-panel">
+
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">04 / LAB PLANNING</p>
+          <h2>Lab Calendar</h2>
+        </div>
+        <span class="calendar-save-status" id="calendar-save-status">
+          Auto-save enabled
+        </span>
+      </div>
+
+      <p class="calendar-intro">
+        Plan your cell culture work, schedule experiments and keep track
+        of important laboratory tasks.
+      </p>
+
+      <div class="calendar-layout">
+
+        <!-- CALENDAR -->
+        <div class="calendar-main">
+
+          <div class="calendar-toolbar">
+            <div class="calendar-month-navigation">
+              <button type="button" class="calendar-nav-button" id="calendar-prev">
+                ←
+              </button>
+              <h3 id="calendar-month-title">Month Year</h3>
+              <button type="button" class="calendar-nav-button" id="calendar-next">
+                →
+              </button>
+            </div>
+
+            <button type="button" class="button button-reset" id="calendar-today">
+              Today
+            </button>
+          </div>
+
+          <div class="calendar-weekdays">
+            <span>Mon</span>
+            <span>Tue</span>
+            <span>Wed</span>
+            <span>Thu</span>
+            <span>Fri</span>
+            <span>Sat</span>
+            <span>Sun</span>
+          </div>
+
+          <div class="calendar-grid" id="calendar-grid"></div>
+
+          <div class="calendar-legend">
+            <span><i class="calendar-dot dot-culture"></i> Cell culture</span>
+            <span><i class="calendar-dot dot-experiment"></i> Experiment</span>
+            <span><i class="calendar-dot dot-sampling"></i> Sampling</span>
+            <span><i class="calendar-dot dot-other"></i> Other</span>
+          </div>
+
+        </div>
+
+        <!-- TASK FORM -->
+        <div class="calendar-form-card">
+
+          <div class="calendar-form-heading">
+            <div>
+              <p class="section-kicker">TASK MANAGEMENT</p>
+              <h3 id="calendar-form-title">Add a task</h3>
+            </div>
+          </div>
+
+          <form id="calendar-task-form">
+
+            <input type="hidden" id="calendar-task-id">
+
+            <div class="field">
+              <label for="calendar-task-title">Task title *</label>
+              <input
+                type="text"
+                id="calendar-task-title"
+                maxlength="100"
+                placeholder="e.g. Change medium"
+                required>
+            </div>
+
+            <div class="field">
+              <label for="calendar-task-type">Task type</label>
+              <select id="calendar-task-type">
+                <option value="culture">Media Change</option>
+                <option value="culture">Cell Passage</option>
+                <option value="culture">Cell Seeding</option>
+                <option value="experiment">Treatment</option>
+                <option value="experiment">Experiment</option>
+                <option value="sampling">Sample Collection</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="calendar-task-date">Date *</label>
+              <input type="date" id="calendar-task-date" required>
+            </div>
+
+            <div class="field">
+              <label for="calendar-task-time">Time</label>
+              <input type="time" id="calendar-task-time">
+            </div>
+
+            <div class="field">
+              <label for="calendar-task-cell-line">Cell line</label>
+              <input
+                type="text"
+                id="calendar-task-cell-line"
+                maxlength="80"
+                placeholder="e.g. HEK293T">
+            </div>
+
+            <div class="field">
+              <label for="calendar-task-experiment">Experiment / Project</label>
+              <input
+                type="text"
+                id="calendar-task-experiment"
+                maxlength="100"
+                placeholder="e.g. Lujo spike">
+            </div>
+
+            <div class="field">
+              <label for="calendar-task-notes">Notes</label>
+              <textarea
+                id="calendar-task-notes"
+                rows="3"
+                maxlength="1000"
+                placeholder="Additional details..."></textarea>
+            </div>
+
+            <div class="calendar-form-actions">
+              <button type="submit" class="button button-primary" id="calendar-save-task">
+                Add Task
+              </button>
+              <button type="button" class="button button-reset" id="calendar-cancel-edit" hidden>
+                Cancel
+              </button>
+            </div>
+
+          </form>
+        </div>
+
+      </div>
+
+      <!-- SELECTED DAY TASKS -->
+      <div class="calendar-tasks-section">
+
+        <div class="calendar-tasks-heading">
+          <div>
+            <p class="section-kicker">DAILY SCHEDULE</p>
+            <h3 id="calendar-selected-date">Tasks</h3>
+          </div>
+          <span class="calendar-task-count" id="calendar-task-count">0 tasks</span>
+        </div>
+
+        <div id="calendar-task-list" class="calendar-task-list">
+          <p class="calendar-empty">No tasks scheduled for this day.</p>
+        </div>
+
+      </div>
+
+      <!-- UPCOMING TASKS -->
+      <div class="calendar-upcoming-section">
+
+        <div class="calendar-tasks-heading">
+          <div>
+            <p class="section-kicker">COMING UP</p>
+            <h3>Upcoming Tasks</h3>
+          </div>
+        </div>
+
+        <div id="calendar-upcoming-list" class="calendar-upcoming-list">
+          <p class="calendar-empty">No upcoming tasks.</p>
+        </div>
+
+      </div>
+
+    </section>
+  </section>
+
+  <style>
+    /* LAB CALENDAR */
+    .calendar-intro {
+      color: var(--muted, #718078);
+      line-height: 1.6;
+      margin-bottom: 26px;
+    }
+
+    .calendar-save-status {
+      font-size: 12px;
+      color: #56816a;
+    }
+
+    .calendar-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(260px, 0.9fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .calendar-main,
+    .calendar-form-card {
+      background: #fff;
+      border: 1px solid #e5ebe6;
+      border-radius: 16px;
+      padding: 20px;
+      min-width: 0;
+    }
+
+    .calendar-toolbar,
+    .calendar-month-navigation {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .calendar-toolbar {
+      margin-bottom: 20px;
+    }
+
+    .calendar-month-navigation {
+      justify-content: flex-start;
+    }
+
+    .calendar-month-navigation h3 {
+      min-width: 145px;
+      text-align: center;
+      font-size: 17px;
+      margin: 0;
+    }
+
+    .calendar-nav-button {
+      width: 34px;
+      height: 34px;
+      border: 1px solid #e1e8e2;
+      border-radius: 9px;
+      background: #f7faf7;
+      color: #42584a;
+      cursor: pointer;
+      font-size: 17px;
+    }
+
+    .calendar-nav-button:hover {
+      background: #eaf2eb;
+    }
+
+    .calendar-weekdays,
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .calendar-weekdays {
+      margin-bottom: 8px;
+    }
+
+    .calendar-weekdays span {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #89958d;
+      padding: 7px 0;
+    }
+
+    .calendar-day {
+      min-width: 0;
+      min-height: 76px;
+      border: 1px solid #edf0ed;
+      border-radius: 9px;
+      background: #fff;
+      padding: 7px 5px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      color: #39473e;
+    }
+
+    .calendar-day:hover {
+      border-color: #9bb8a2;
+      background: #f8fbf8;
+    }
+
+    .calendar-day.other-month {
+      opacity: 0.35;
+    }
+
+    .calendar-day.selected {
+      border: 2px solid #72977a;
+      background: #f1f7f1;
+    }
+
+    .calendar-day.today .calendar-day-number {
+      background: #557c60;
+      color: white;
+    }
+
+    .calendar-day-number {
+      display: inline-flex;
+      width: 24px;
+      height: 24px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .calendar-day-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+
+    .calendar-day-dots i,
+    .calendar-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-culture { background: #6b9b79; }
+    .dot-experiment { background: #779ac7; }
+    .dot-sampling { background: #d49b5e; }
+    .dot-other { background: #a18ab9; }
+
+    .calendar-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+      color: #77847b;
+      font-size: 11px;
+    }
+
+    .calendar-legend span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .calendar-form-heading {
+      margin-bottom: 18px;
+    }
+
+    .calendar-form-heading h3,
+    .calendar-tasks-heading h3 {
+      margin: 3px 0 0;
+      font-size: 17px;
+    }
+
+    .calendar-form-card .field {
+      margin-bottom: 13px;
+    }
+
+    .calendar-form-card .field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .calendar-form-card input,
+    .calendar-form-card select,
+    .calendar-form-card textarea {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .calendar-form-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .calendar-tasks-section,
+    .calendar-upcoming-section {
+      margin-top: 28px;
+    }
+
+    .calendar-tasks-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .calendar-task-count {
+      color: #7c8980;
+      font-size: 12px;
+    }
+
+    .calendar-task-list,
+    .calendar-upcoming-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .calendar-task-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid #e7ece7;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .calendar-task-card.completed {
+      opacity: 0.6;
+    }
+
+    .calendar-task-card.completed .calendar-task-title {
+      text-decoration: line-through;
+    }
+
+    .calendar-task-color {
+      width: 4px;
+      min-height: 42px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .calendar-task-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .calendar-task-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: #35443a;
+      overflow-wrap: anywhere;
+    }
+
+    .calendar-task-meta {
+      font-size: 12px;
+      color: #7a887e;
+      margin-top: 5px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .calendar-task-notes {
+      font-size: 12px;
+      color: #65746a;
+      margin-top: 7px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .calendar-task-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .calendar-task-actions button {
+      border: 1px solid #e2e9e3;
+      background: #f8faf8;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 11px;
+      color: #526458;
+      cursor: pointer;
+    }
+
+    .calendar-task-actions button:hover {
+      background: #edf4ee;
+    }
+
+    .calendar-empty {
+      color: #8a968e;
+      font-size: 13px;
+      padding: 18px;
+      text-align: center;
+      border: 1px dashed #e0e8e1;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 850px) {
+      .calendar-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .calendar-main,
+      .calendar-form-card {
+        padding: 12px;
+      }
+
+      .calendar-day {
+        min-height: 57px;
+        padding: 4px;
+      }
+
+      .calendar-weekdays span {
+        font-size: 10px;
+      }
+
+      .calendar-legend {
+        gap: 8px;
+      }
+    }
+  </style>
 
   <!-- =====================================================
        PLATE MAP AND REPLICATE JAVASCRIPT
@@ -1794,6 +2333,427 @@
 
   })();
   </script>
+
+
+  <!-- LAB CALENDAR JAVASCRIPT -->
+  <script>
+  (() => {
+    const STORAGE_KEY = "cellCultureLabCalendar_v1";
+
+    const monthTitle = document.getElementById("calendar-month-title");
+    const calendarGrid = document.getElementById("calendar-grid");
+    const selectedDateTitle = document.getElementById("calendar-selected-date");
+    const taskList = document.getElementById("calendar-task-list");
+    const upcomingList = document.getElementById("calendar-upcoming-list");
+    const taskCount = document.getElementById("calendar-task-count");
+    const saveStatus = document.getElementById("calendar-save-status");
+    const taskForm = document.getElementById("calendar-task-form");
+
+    if (!monthTitle || !calendarGrid || !taskForm) return;
+
+    const titleInput = document.getElementById("calendar-task-title");
+    const typeInput = document.getElementById("calendar-task-type");
+    const dateInput = document.getElementById("calendar-task-date");
+    const timeInput = document.getElementById("calendar-task-time");
+    const cellLineInput = document.getElementById("calendar-task-cell-line");
+    const experimentInput = document.getElementById("calendar-task-experiment");
+    const notesInput = document.getElementById("calendar-task-notes");
+    const taskIdInput = document.getElementById("calendar-task-id");
+    const formTitle = document.getElementById("calendar-form-title");
+    const submitButton = document.getElementById("calendar-save-task");
+    const cancelButton = document.getElementById("calendar-cancel-edit");
+
+    const categoryColors = {
+      culture: "#6b9b79",
+      experiment: "#779ac7",
+      sampling: "#d49b5e",
+      other: "#a18ab9"
+    };
+
+    const categoryLabels = {
+      culture: "Cell culture",
+      experiment: "Experiment",
+      sampling: "Sample collection",
+      other: "Other"
+    };
+
+    function localDateString(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function parseLocalDate(value) {
+      const [year, month, day] = value.split("-").map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    function todayString() {
+      return localDateString(new Date());
+    }
+
+    function loadTasks() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return Array.isArray(saved) ? saved : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    let tasks = loadTasks();
+    let currentMonth = new Date();
+    currentMonth.setDate(1);
+    let selectedDate = todayString();
+
+    function saveTasks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+        saveStatus.textContent = "Saved in this browser";
+      } catch (error) {
+        saveStatus.textContent = "Could not save changes";
+      }
+    }
+
+    function formatDate(value, options = {}) {
+      if (!value) return "";
+      return parseLocalDate(value).toLocaleDateString(undefined, options);
+    }
+
+    function createElement(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    function renderCalendar() {
+      const year = currentMonth.getFullYear();
+      const month = currentMonth.getMonth();
+
+      monthTitle.textContent = currentMonth.toLocaleDateString(undefined, {
+        month: "long",
+        year: "numeric"
+      });
+
+      calendarGrid.innerHTML = "";
+
+      const firstDay = new Date(year, month, 1);
+      const mondayOffset = (firstDay.getDay() + 6) % 7;
+      const startDate = new Date(year, month, 1 - mondayOffset);
+
+      for (let i = 0; i < 42; i++) {
+        const date = new Date(startDate);
+        date.setDate(startDate.getDate() + i);
+
+        const dateString = localDateString(date);
+        const dayTasks = tasks.filter(task => task.date === dateString);
+
+        const button = createElement("button", "calendar-day");
+        button.type = "button";
+
+        if (date.getMonth() !== month) {
+          button.classList.add("other-month");
+        }
+
+        if (dateString === selectedDate) {
+          button.classList.add("selected");
+        }
+
+        if (dateString === todayString()) {
+          button.classList.add("today");
+        }
+
+        const number = createElement(
+          "span",
+          "calendar-day-number",
+          String(date.getDate())
+        );
+
+        const dots = createElement("span", "calendar-day-dots");
+
+        dayTasks.slice(0, 5).forEach(task => {
+          const dot = document.createElement("i");
+          dot.className = `dot-${task.type || "other"}`;
+          dot.title = task.title;
+          dots.appendChild(dot);
+        });
+
+        button.append(number, dots);
+
+        if (dayTasks.length) {
+          button.setAttribute(
+            "aria-label",
+            `${dateString}, ${dayTasks.length} task(s)`
+          );
+        } else {
+          button.setAttribute("aria-label", dateString);
+        }
+
+        button.addEventListener("click", () => {
+          selectedDate = dateString;
+          currentMonth = new Date(date.getFullYear(), date.getMonth(), 1);
+          render();
+        });
+
+        calendarGrid.appendChild(button);
+      }
+    }
+
+    function renderTaskCard(task, showDate = false) {
+      const card = createElement(
+        "article",
+        `calendar-task-card${task.completed ? " completed" : ""}`
+      );
+
+      const color = createElement("span", "calendar-task-color");
+      color.style.backgroundColor =
+        categoryColors[task.type] || categoryColors.other;
+
+      const content = createElement("div", "calendar-task-content");
+
+      const title = createElement("div", "calendar-task-title", task.title);
+      content.appendChild(title);
+
+      const metaParts = [];
+
+      if (showDate) {
+        metaParts.push(formatDate(task.date, {
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        }));
+      }
+
+      if (task.time) metaParts.push(task.time);
+
+      metaParts.push(categoryLabels[task.type] || "Other");
+
+      if (task.cellLine) metaParts.push(task.cellLine);
+      if (task.experiment) metaParts.push(task.experiment);
+
+      content.appendChild(
+        createElement("div", "calendar-task-meta", metaParts.join(" · "))
+      );
+
+      if (task.notes) {
+        content.appendChild(
+          createElement("div", "calendar-task-notes", task.notes)
+        );
+      }
+
+      const actions = createElement("div", "calendar-task-actions");
+
+      const completeButton = createElement(
+        "button",
+        "",
+        task.completed ? "Mark as active" : "Mark complete"
+      );
+      completeButton.type = "button";
+      completeButton.addEventListener("click", () => {
+        const item = tasks.find(entry => entry.id === task.id);
+        if (!item) return;
+        item.completed = !item.completed;
+        saveTasks();
+        render();
+      });
+
+      const editButton = createElement("button", "", "Edit");
+      editButton.type = "button";
+      editButton.addEventListener("click", () => editTask(task.id));
+
+      const deleteButton = createElement("button", "", "Delete");
+      deleteButton.type = "button";
+      deleteButton.addEventListener("click", () => {
+        if (!window.confirm(`Delete "${task.title}"?`)) return;
+        tasks = tasks.filter(entry => entry.id !== task.id);
+        saveTasks();
+        render();
+      });
+
+      actions.append(completeButton, editButton, deleteButton);
+      content.appendChild(actions);
+
+      card.append(color, content);
+      return card;
+    }
+
+    function renderSelectedDay() {
+      selectedDateTitle.textContent = formatDate(selectedDate, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+
+      const dayTasks = tasks
+        .filter(task => task.date === selectedDate)
+        .sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+
+      taskCount.textContent =
+        `${dayTasks.length} task${dayTasks.length === 1 ? "" : "s"}`;
+
+      taskList.innerHTML = "";
+
+      if (!dayTasks.length) {
+        taskList.appendChild(
+          createElement("p", "calendar-empty", "No tasks scheduled for this day.")
+        );
+        return;
+      }
+
+      dayTasks.forEach(task => {
+        taskList.appendChild(renderTaskCard(task));
+      });
+    }
+
+    function renderUpcoming() {
+      upcomingList.innerHTML = "";
+
+      const upcoming = tasks
+        .filter(task => !task.completed && task.date >= todayString())
+        .sort((a, b) => {
+          const dateCompare = a.date.localeCompare(b.date);
+          return dateCompare || (a.time || "").localeCompare(b.time || "");
+        })
+        .slice(0, 5);
+
+      if (!upcoming.length) {
+        upcomingList.appendChild(
+          createElement("p", "calendar-empty", "No upcoming tasks.")
+        );
+        return;
+      }
+
+      upcoming.forEach(task => {
+        upcomingList.appendChild(renderTaskCard(task, true));
+      });
+    }
+
+    function render() {
+      renderCalendar();
+      renderSelectedDay();
+      renderUpcoming();
+    }
+
+    function resetForm() {
+      taskForm.reset();
+      taskIdInput.value = "";
+      dateInput.value = selectedDate;
+      formTitle.textContent = "Add a task";
+      submitButton.textContent = "Add Task";
+      cancelButton.hidden = true;
+    }
+
+    function editTask(id) {
+      const task = tasks.find(entry => entry.id === id);
+      if (!task) return;
+
+      taskIdInput.value = task.id;
+      titleInput.value = task.title;
+      typeInput.value = task.type || "other";
+      dateInput.value = task.date;
+      timeInput.value = task.time || "";
+      cellLineInput.value = task.cellLine || "";
+      experimentInput.value = task.experiment || "";
+      notesInput.value = task.notes || "";
+
+      formTitle.textContent = "Edit task";
+      submitButton.textContent = "Save Changes";
+      cancelButton.hidden = false;
+
+      document.querySelector(".calendar-form-card").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+
+    taskForm.addEventListener("submit", event => {
+      event.preventDefault();
+
+      const title = titleInput.value.trim();
+      const date = dateInput.value;
+
+      if (!title || !date) return;
+
+      const existingId = taskIdInput.value;
+
+      if (existingId) {
+        const task = tasks.find(entry => entry.id === existingId);
+        if (!task) return;
+
+        Object.assign(task, {
+          title,
+          type: typeInput.value,
+          date,
+          time: timeInput.value,
+          cellLine: cellLineInput.value.trim(),
+          experiment: experimentInput.value.trim(),
+          notes: notesInput.value.trim()
+        });
+      } else {
+        tasks.push({
+          id: window.crypto && crypto.randomUUID
+            ? crypto.randomUUID()
+            : String(Date.now()) + Math.random().toString(16).slice(2),
+          title,
+          type: typeInput.value,
+          date,
+          time: timeInput.value,
+          cellLine: cellLineInput.value.trim(),
+          experiment: experimentInput.value.trim(),
+          notes: notesInput.value.trim(),
+          completed: false
+        });
+      }
+
+      selectedDate = date;
+      currentMonth = new Date(
+        parseLocalDate(date).getFullYear(),
+        parseLocalDate(date).getMonth(),
+        1
+      );
+
+      saveTasks();
+      resetForm();
+      render();
+    });
+
+    cancelButton.addEventListener("click", resetForm);
+
+    document.getElementById("calendar-prev").addEventListener("click", () => {
+      currentMonth.setMonth(currentMonth.getMonth() - 1);
+      renderCalendar();
+    });
+
+    document.getElementById("calendar-next").addEventListener("click", () => {
+      currentMonth.setMonth(currentMonth.getMonth() + 1);
+      renderCalendar();
+    });
+
+    document.getElementById("calendar-today").addEventListener("click", () => {
+      selectedDate = todayString();
+      const today = new Date();
+      currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+      resetForm();
+      render();
+    });
+
+    dateInput.addEventListener("change", () => {
+      if (!dateInput.value) return;
+      selectedDate = dateInput.value;
+      const date = parseLocalDate(selectedDate);
+      currentMonth = new Date(date.getFullYear(), date.getMonth(), 1);
+      render();
+    });
+
+    dateInput.value = selectedDate;
+    render();
+
+  })();
+  </script>
+
 
   <!-- FOOTER -->
   <footer class="page-footer">
