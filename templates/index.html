@@ -993,14 +993,14 @@
             <div class="field">
               <label for="calendar-task-type">Task type</label>
               <select id="calendar-task-type">
-                <option value="culture">Media Change</option>
-                <option value="culture">Cell Passage</option>
-                <option value="culture">Cell Seeding</option>
-                <option value="experiment">Treatment</option>
+                <option value="media_change">Media Change</option>
+                <option value="cell_passage">Cell Passage</option>
+                <option value="cell_seeding">Cell Seeding</option>
+                <option value="treatment">Treatment</option>
                 <option value="experiment">Experiment</option>
                 <option value="sampling">Sample Collection</option>
                 <option value="other">Other</option>
-              </select>
+               </select>
             </div>
 
             <div class="field">
@@ -2342,7 +2342,681 @@
   })();
   </script>
 
+<script>
+(() => {
+  "use strict";
 
+  // ==========================================
+  // LAB CALENDAR
+  // ==========================================
+
+  const STORAGE_KEY = "cellCultureLabCalendar_v1";
+
+  // HTML elements
+  const calendarGrid = document.getElementById("calendar-grid");
+  const monthTitle = document.getElementById("calendar-month-title");
+  const selectedDateTitle = document.getElementById("calendar-selected-date");
+  const taskCount = document.getElementById("calendar-task-count");
+  const taskList = document.getElementById("calendar-task-list");
+  const upcomingList = document.getElementById("calendar-upcoming-list");
+  const saveStatus = document.getElementById("calendar-save-status");
+
+  const taskForm = document.getElementById("calendar-task-form");
+  const taskIdInput = document.getElementById("calendar-task-id");
+  const taskTitleInput = document.getElementById("calendar-task-title");
+  const taskTypeInput = document.getElementById("calendar-task-type");
+  const taskDateInput = document.getElementById("calendar-task-date");
+  const taskTimeInput = document.getElementById("calendar-task-time");
+  const taskCellLineInput = document.getElementById("calendar-task-cell-line");
+  const taskExperimentInput = document.getElementById("calendar-task-experiment");
+  const taskNotesInput = document.getElementById("calendar-task-notes");
+
+  const formTitle = document.getElementById("calendar-form-title");
+  const saveTaskButton = document.getElementById("calendar-save-task");
+  const cancelEditButton = document.getElementById("calendar-cancel-edit");
+
+  const previousButton = document.getElementById("calendar-prev");
+  const nextButton = document.getElementById("calendar-next");
+  const todayButton = document.getElementById("calendar-today");
+
+  // Stop if the calendar HTML is missing
+  if (
+    !calendarGrid ||
+    !taskForm ||
+    !taskDateInput ||
+    !taskTitleInput
+  ) {
+    console.warn("Lab Calendar elements were not found.");
+    return;
+  }
+
+  // ==========================================
+  // DATE HELPERS
+  // ==========================================
+
+  function dateToString(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  }
+
+  function parseDate(dateString) {
+    const [year, month, day] = dateString.split("-").map(Number);
+    return new Date(year, month - 1, day);
+  }
+
+  function getToday() {
+    return dateToString(new Date());
+  }
+
+  function formatDate(dateString) {
+    return parseDate(dateString).toLocaleDateString(undefined, {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+  }
+
+  function formatShortDate(dateString) {
+    return parseDate(dateString).toLocaleDateString(undefined, {
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    });
+  }
+
+  // ==========================================
+  // TASK DATA
+  // ==========================================
+
+  function loadTasks() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      const parsed = saved ? JSON.parse(saved) : [];
+
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      console.warn("Could not load calendar tasks.", error);
+      return [];
+    }
+  }
+
+  let tasks = loadTasks();
+
+  const today = getToday();
+  let selectedDate = today;
+
+  const currentMonth = new Date();
+  currentMonth.setDate(1);
+
+  let displayedMonth = new Date(currentMonth);
+
+  function saveTasks() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+
+      if (saveStatus) {
+        saveStatus.textContent = "Saved in this browser";
+      }
+    } catch (error) {
+      console.warn("Could not save calendar tasks.", error);
+
+      if (saveStatus) {
+        saveStatus.textContent = "Could not save changes";
+      }
+    }
+  }
+
+  // ==========================================
+  // TASK TYPES AND COLORS
+  // ==========================================
+
+  function getCategory(type) {
+    const categories = {
+      media_change: "culture",
+      cell_passage: "culture",
+      cell_seeding: "culture",
+      treatment: "experiment",
+      experiment: "experiment",
+      sampling: "sampling",
+      other: "other"
+    };
+
+    return categories[type] || "other";
+  }
+
+  function getTaskColor(type) {
+    const colors = {
+      culture: "#6b9b79",
+      experiment: "#779ac7",
+      sampling: "#d49b5e",
+      other: "#a18ab9"
+    };
+
+    return colors[getCategory(type)] || colors.other;
+  }
+
+  function getTypeLabel(type) {
+    const labels = {
+      media_change: "Media Change",
+      cell_passage: "Cell Passage",
+      cell_seeding: "Cell Seeding",
+      treatment: "Treatment",
+      experiment: "Experiment",
+      sampling: "Sample Collection",
+      other: "Other"
+    };
+
+    return labels[type] || "Other";
+  }
+
+  // ==========================================
+  // SAFE HTML ELEMENT CREATION
+  // ==========================================
+
+  function createElement(tag, className, text) {
+    const element = document.createElement(tag);
+
+    if (className) {
+      element.className = className;
+    }
+
+    if (text !== undefined) {
+      element.textContent = text;
+    }
+
+    return element;
+  }
+
+  // ==========================================
+  // CALENDAR RENDERING
+  // ==========================================
+
+  function renderCalendar() {
+    calendarGrid.innerHTML = "";
+
+    monthTitle.textContent = displayedMonth.toLocaleDateString(
+      undefined,
+      {
+        month: "long",
+        year: "numeric"
+      }
+    );
+
+    const year = displayedMonth.getFullYear();
+    const month = displayedMonth.getMonth();
+
+    const firstDay = new Date(year, month, 1);
+
+    // Monday = 0, Sunday = 6
+    const startingDay = (firstDay.getDay() + 6) % 7;
+
+    const gridStart = new Date(year, month, 1 - startingDay);
+
+    // Always display 6 calendar rows
+    for (let i = 0; i < 42; i++) {
+      const date = new Date(gridStart);
+      date.setDate(gridStart.getDate() + i);
+
+      const dateString = dateToString(date);
+
+      const dayTasks = tasks.filter(
+        task => task.date === dateString
+      );
+
+      const dayButton = document.createElement("button");
+
+      dayButton.type = "button";
+      dayButton.className = "calendar-day";
+
+      if (date.getMonth() !== month) {
+        dayButton.classList.add("other-month");
+      }
+
+      if (dateString === today) {
+        dayButton.classList.add("today");
+      }
+
+      if (dateString === selectedDate) {
+        dayButton.classList.add("selected");
+      }
+
+      dayButton.setAttribute(
+        "aria-label",
+        `${formatDate(dateString)}, ${dayTasks.length} task(s)`
+      );
+
+      const dayNumber = createElement(
+        "span",
+        "calendar-day-number",
+        String(date.getDate())
+      );
+
+      dayButton.appendChild(dayNumber);
+
+      if (dayTasks.length > 0) {
+        const dotsContainer = createElement(
+          "span",
+          "calendar-day-dots"
+        );
+
+        dayTasks.slice(0, 5).forEach(task => {
+          const dot = document.createElement("i");
+
+          dot.className = `dot-${getCategory(task.type)}`;
+          dot.title = task.title;
+
+          dotsContainer.appendChild(dot);
+        });
+
+        dayButton.appendChild(dotsContainer);
+      }
+
+      dayButton.addEventListener("click", () => {
+        selectedDate = dateString;
+
+        if (date.getMonth() !== displayedMonth.getMonth()) {
+          displayedMonth = new Date(
+            date.getFullYear(),
+            date.getMonth(),
+            1
+          );
+        }
+
+        taskDateInput.value = selectedDate;
+
+        resetTaskForm();
+        renderAll();
+      });
+
+      calendarGrid.appendChild(dayButton);
+    }
+  }
+
+  // ==========================================
+  // DAILY TASKS
+  // ==========================================
+
+  function createTaskCard(task) {
+    const card = createElement(
+      "article",
+      "calendar-task-card"
+    );
+
+    if (task.completed) {
+      card.classList.add("completed");
+    }
+
+    const colorBar = createElement(
+      "span",
+      "calendar-task-color"
+    );
+
+    colorBar.style.backgroundColor = getTaskColor(task.type);
+
+    const content = createElement(
+      "div",
+      "calendar-task-content"
+    );
+
+    const title = createElement(
+      "div",
+      "calendar-task-title",
+      task.title
+    );
+
+    content.appendChild(title);
+
+    const metaParts = [getTypeLabel(task.type)];
+
+    if (task.time) {
+      metaParts.push(task.time);
+    }
+
+    if (task.cellLine) {
+      metaParts.push(`Cell line: ${task.cellLine}`);
+    }
+
+    if (task.experiment) {
+      metaParts.push(`Project: ${task.experiment}`);
+    }
+
+    content.appendChild(
+      createElement(
+        "div",
+        "calendar-task-meta",
+        metaParts.join(" · ")
+      )
+    );
+
+    if (task.notes) {
+      content.appendChild(
+        createElement(
+          "div",
+          "calendar-task-notes",
+          task.notes
+        )
+      );
+    }
+
+    const actions = createElement(
+      "div",
+      "calendar-task-actions"
+    );
+
+    const completeButton = createElement(
+      "button",
+      "",
+      task.completed ? "↩ Reopen" : "✓ Complete"
+    );
+
+    completeButton.type = "button";
+
+    completeButton.addEventListener("click", () => {
+      const currentTask = tasks.find(item => item.id === task.id);
+
+      if (!currentTask) return;
+
+      currentTask.completed = !currentTask.completed;
+
+      saveTasks();
+      renderAll();
+    });
+
+    const editButton = createElement(
+      "button",
+      "",
+      "✎ Edit"
+    );
+
+    editButton.type = "button";
+
+    editButton.addEventListener("click", () => {
+      editTask(task.id);
+    });
+
+    const deleteButton = createElement(
+      "button",
+      "",
+      "✕ Delete"
+    );
+
+    deleteButton.type = "button";
+
+    deleteButton.addEventListener("click", () => {
+      const confirmed = window.confirm(
+        `Delete "${task.title}"?`
+      );
+
+      if (!confirmed) return;
+
+      tasks = tasks.filter(item => item.id !== task.id);
+
+      if (taskIdInput.value === task.id) {
+        resetTaskForm();
+      }
+
+      saveTasks();
+      renderAll();
+    });
+
+    actions.append(
+      completeButton,
+      editButton,
+      deleteButton
+    );
+
+    content.appendChild(actions);
+
+    card.append(colorBar, content);
+
+    return card;
+  }
+
+  function renderDailyTasks() {
+    const dailyTasks = tasks
+      .filter(task => task.date === selectedDate)
+      .sort((a, b) => {
+        return (a.time || "99:99").localeCompare(
+          b.time || "99:99"
+        );
+      });
+
+    selectedDateTitle.textContent = formatDate(selectedDate);
+
+    taskCount.textContent =
+      `${dailyTasks.length} task${dailyTasks.length === 1 ? "" : "s"}`;
+
+    taskList.innerHTML = "";
+
+    if (dailyTasks.length === 0) {
+      taskList.appendChild(
+        createElement(
+          "p",
+          "calendar-empty",
+          "No tasks scheduled for this day."
+        )
+      );
+      return;
+    }
+
+    dailyTasks.forEach(task => {
+      taskList.appendChild(createTaskCard(task));
+    });
+  }
+
+  // ==========================================
+  // UPCOMING TASKS
+  // ==========================================
+
+  function renderUpcomingTasks() {
+    upcomingList.innerHTML = "";
+
+    const upcomingTasks = tasks
+      .filter(task => task.date >= today && !task.completed)
+      .sort((a, b) => {
+        const dateComparison = a.date.localeCompare(b.date);
+
+        if (dateComparison !== 0) {
+          return dateComparison;
+        }
+
+        return (a.time || "99:99").localeCompare(
+          b.time || "99:99"
+        );
+      })
+      .slice(0, 8);
+
+    if (upcomingTasks.length === 0) {
+      upcomingList.appendChild(
+        createElement(
+          "p",
+          "calendar-empty",
+          "No upcoming tasks."
+        )
+      );
+      return;
+    }
+
+    upcomingTasks.forEach(task => {
+      const wrapper = createElement(
+        "div",
+        "calendar-upcoming-item"
+      );
+
+      const dateLabel = createElement(
+        "span",
+        "calendar-task-meta",
+        `${formatShortDate(task.date)}${task.time ? " · " + task.time : ""}`
+      );
+
+      const card = createTaskCard(task);
+
+      wrapper.append(dateLabel, card);
+
+      upcomingList.appendChild(wrapper);
+    });
+  }
+
+  // ==========================================
+  // FORM RESET AND EDITING
+  // ==========================================
+
+  function resetTaskForm() {
+    taskForm.reset();
+
+    taskIdInput.value = "";
+    taskDateInput.value = selectedDate;
+
+    formTitle.textContent = "Add a task";
+    saveTaskButton.textContent = "Add Task";
+    cancelEditButton.hidden = true;
+  }
+
+  function editTask(id) {
+    const task = tasks.find(item => item.id === id);
+
+    if (!task) return;
+
+    taskIdInput.value = task.id;
+    taskTitleInput.value = task.title;
+    taskTypeInput.value = task.type;
+    taskDateInput.value = task.date;
+    taskTimeInput.value = task.time || "";
+    taskCellLineInput.value = task.cellLine || "";
+    taskExperimentInput.value = task.experiment || "";
+    taskNotesInput.value = task.notes || "";
+
+    selectedDate = task.date;
+
+    displayedMonth = new Date(
+      parseDate(task.date).getFullYear(),
+      parseDate(task.date).getMonth(),
+      1
+    );
+
+    formTitle.textContent = "Edit task";
+    saveTaskButton.textContent = "Save Changes";
+    cancelEditButton.hidden = false;
+
+    renderAll();
+
+    taskTitleInput.focus();
+  }
+
+  // ==========================================
+  // ADD OR UPDATE TASK
+  // ==========================================
+
+  taskForm.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const title = taskTitleInput.value.trim();
+    const date = taskDateInput.value;
+
+    if (!title || !date) {
+      return;
+    }
+
+    const existingId = taskIdInput.value;
+
+    const taskData = {
+      id: existingId || (
+        window.crypto && window.crypto.randomUUID
+          ? window.crypto.randomUUID()
+          : `${Date.now()}-${Math.random()}`
+      ),
+      title: title,
+      type: taskTypeInput.value,
+      date: date,
+      time: taskTimeInput.value,
+      cellLine: taskCellLineInput.value.trim(),
+      experiment: taskExperimentInput.value.trim(),
+      notes: taskNotesInput.value.trim(),
+      completed: false
+    };
+
+    if (existingId) {
+      const index = tasks.findIndex(
+        task => task.id === existingId
+      );
+
+      if (index !== -1) {
+        taskData.completed = tasks[index].completed;
+        tasks[index] = taskData;
+      }
+    } else {
+      tasks.push(taskData);
+    }
+
+    selectedDate = date;
+
+    const parsed = parseDate(date);
+
+    displayedMonth = new Date(
+      parsed.getFullYear(),
+      parsed.getMonth(),
+      1
+    );
+
+    saveTasks();
+    resetTaskForm();
+    renderAll();
+  });
+
+  cancelEditButton.addEventListener("click", () => {
+    resetTaskForm();
+  });
+
+  // ==========================================
+  // MONTH NAVIGATION
+  // ==========================================
+
+  previousButton.addEventListener("click", () => {
+    displayedMonth.setMonth(displayedMonth.getMonth() - 1);
+    renderAll();
+  });
+
+  nextButton.addEventListener("click", () => {
+    displayedMonth.setMonth(displayedMonth.getMonth() + 1);
+    renderAll();
+  });
+
+  todayButton.addEventListener("click", () => {
+    selectedDate = getToday();
+
+    const now = new Date();
+
+    displayedMonth = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      1
+    );
+
+    resetTaskForm();
+    renderAll();
+  });
+
+  // ==========================================
+  // RENDER EVERYTHING
+  // ==========================================
+
+  function renderAll() {
+    renderCalendar();
+    renderDailyTasks();
+    renderUpcomingTasks();
+  }
+
+  // Initial setup
+  taskDateInput.value = selectedDate;
+
+  renderAll();
+
+})();
+</script>
 
   <!-- FOOTER -->
   <footer class="page-footer">
