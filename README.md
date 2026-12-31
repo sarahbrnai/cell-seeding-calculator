@@ -1,61 +1,65 @@
 # Cell Seeding Calculator
 
-A Flask-based web application designed to simplify cell seeding calculations and organize cell culture experiments.
-The application helps researchers calculate cell suspension volumes, plan plate layouts, document experiments, and keep track of previous experiments - all in one workspace.
-This project was developed to make routine cell culture calculations and experiment organization easier, faster, and more consistent.
-It combines practical laboratory calculations with simple experiment documentation and visual plate management in a single application.
+A Flask-based laboratory planning tool designed to simplify cell culture experiment preparation and organization.
+
+The application combines a cell seeding calculator, experiment dashboard, plate layout planner, experiment notes, and lab calendar in one workspace.
 
 ## Features
 
 ### 1. Cell Seeding Calculator
-- Supports standard plate formats: 6, 12, 24, 48, and 96 wells.
+Calculate the volumes needed to prepare a cell seeding mixture.
+
+- Supports standard 6-, 12-, 24-, 48-, and 96-well plates.
 - Supports custom plate dimensions.
-- Calculates the required number of cells and suspension volumes.
-- Supports multiple plates and customizable wells per plate.
-- Allows users to specify target cell number, stock concentration, final volume, and extra volume percentage.
-- Displays the calculated suspension and medium volumes.
-- Warns when the required suspension volume is below 1 µL.
+- Calculates the total number of cells required.
+- Calculates cell suspension and culture medium volumes.
+- Supports final volumes in µL and mL.
+- Accepts scientific notation for stock cell concentrations.
+- Optional extra volume to account for pipetting losses.
+- Warns when the calculated cell suspension volume is below 1 µL.
+- Displays a detailed calculation summary.
+- Export calculation results to CSV and Excel, where available.
 
 ### 2. Experiment Dashboard
-- Displays the total number of experiments.
-- Tracks active experiments and plates used.
-- Shows recently completed experiments.
-- Provides an activity timeline.
-- Allows experiment status updates.
-- Stores experiment history locally in the browser.
+A central overview of laboratory activity.
+
+- Total and active experiment statistics.
+- Number of plates used.
+- Recent experiment records.
+- Recent activity timeline.
+- Quick Actions for navigating between application sections.
 
 ### 3. Plate Map
-- Interactive visual representation of multi-well plates.
-- Supports standard and custom plate formats.
-- Supports multiple plates within one experiment.
-- Allows users to select individual wells and assign descriptions and colors.
-- Includes a plate summary.
-- Automatically saves plate layouts in browser storage.
+Plan and organize experimental plate layouts.
 
-### 4. Replicate Planner
-- Assigns replicate groups to wells.
-- Allows users to select the number of replicates.
-- Supports custom colors for replicate groups.
-- Provides a visual preview before assigning replicates.
+- Supports multiple plate formats.
+- Assign samples, treatments, and controls to individual wells.
+- Customize well colors and labels.
+- Automatically assign replicates to consecutive empty wells.
+- Navigate between plates.
+- Automatically save plate layouts in the browser.
 
-### 5. Experiment Note
-- Record experiment title and date.
-- Document cell line and passage number.
-- Add experiment-specific notes.
-- Automatically saves notes in browser storage.
+### 4. Experiment Notes
+Record and organize experimental details.
 
-### 6. Export Results
-- Export calculation results as CSV.
-- Export calculation results as Excel (XLSX).
-- Copy an experiment summary to the clipboard.
+- Experiment title and date.
+- Cell line information.
+- Passage number.
+- Free-text experimental notes.
+- Automatic saving in the browser.
 
-### 7. Workspace Navigation
-The application is organized into three tabs:
-- **Calculator** – perform cell seeding calculations.
-- **Experiment Note** – document experimental details.
-- **Plate Map** – organize wells and replicates visually.
+### 5. Lab Calendar
+Schedule and track laboratory activities.
 
-This layout allows users to switch between tools without scrolling through the entire page.
+- Monthly calendar view.
+- Navigate between months and return to today.
+- Add tasks with dates and times.
+- Categorize laboratory activities, such as media changes, cell passages, cell seeding, treatments, and sample collection.
+- Add cell line, experiment, and additional notes.
+- Edit and delete scheduled tasks.
+- Mark completed tasks with a checkbox.
+- View upcoming and daily tasks.
+- Automatically save calendar tasks in the browser.
 
 ## Technologies
 
@@ -64,8 +68,7 @@ This layout allows users to switch between tools without scrolling through the e
 - HTML
 - CSS
 - JavaScript
-- Local Storage
-- CSV / Excel export
+- Local Storage for browser-based data persistence
 
 ## Project Structure
 
@@ -75,7 +78,6 @@ Cell-Seeding-Calculator/
 ├── app.py
 ├── calculations.py
 ├── requirements.txt
-├── README.md
 │
 ├── templates/
 │   └── index.html
@@ -98,19 +100,21 @@ cd Cell-Seeding-Calculator
 
 ### 2. Create a virtual environment
 
+macOS / Linux:
+
 ```bash
 python3 -m venv .venv
-```
-
-### 3. Activate the virtual environment
-
-On macOS:
-
-```bash
 source .venv/bin/activate
 ```
 
-### 4. Install dependencies
+Windows:
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -118,23 +122,21 @@ pip install -r requirements.txt
 
 ## Run the Application
 
-Start the Flask development server:
+Start the Flask application:
 
 ```bash
 python app.py
 ```
 
-Open your browser and navigate to:
+Open the local address displayed in the terminal (typically):
 
 ```text
 http://127.0.0.1:5000
 ```
 
-If port 5000 is already in use, check the port configured in `app.py` and use the corresponding address.
-
 ## Run Tests
 
-To run the automated tests:
+Run the automated tests with:
 
 ```bash
 python -m unittest discover -s tests -v
@@ -142,7 +144,15 @@ python -m unittest discover -s tests -v
 
 ## Data Storage
 
-Experiment notes, plate maps, and experiment history are saved locally in the browser using Local Storage.
+The application currently uses browser Local Storage for features such as:
 
-This means that the information is stored in the browser on the current device and is not automatically synchronized between different computers or browsers.
+- Plate Map
+- Experiment Notes
+- Lab Calendar
 
+This means that saved information remains in the same browser on the same device after refreshing the page, but is not automatically synchronized to a server or shared across devices.
+
+## Important Note
+
+This application is intended as a laboratory planning and organization tool.
+Always verify calculated volumes and experimental parameters before performing laboratory procedures.
